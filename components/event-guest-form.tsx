@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -58,7 +59,7 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       </label>
       <button className="guest-submit" type="submit" disabled={busy}>{busy ? "SENDING…" : "SEND MY MEMORY"} <span aria-hidden="true">↗</span></button>
       {feedback ? <p className={`guest-feedback guest-feedback--${feedback.kind}`} role="status" aria-live="polite">{feedback.text}</p> : null}
-      <p className="guest-note">Your contribution stays private until the event organiser approves it. By submitting, you confirm you have permission to share the content. Uploads are retained according to the event collection terms. See our <a href="/privacy">Privacy Policy</a> for more information.</p>
+      <p className="guest-note">Your contribution stays private until the event organiser approves it. By submitting, you confirm you have permission to share the content. Uploads are retained according to the event collection terms. See our <Link href="/privacy">Privacy Policy</Link> for more information.</p>
     </form>
   );
 }
