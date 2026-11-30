@@ -132,6 +132,24 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="section event-book-home-feature">
+          <div className="section-inner event-book-home-grid">
+            <div>
+              <SectionKicker index="06 / DIGITAL EVENT EXPERIENCES">A NEW WAY TO KEEP THE MOMENTS</SectionKicker>
+              <h2>Every guest has a story.<br /><em>Bring them together.</em></h2>
+              <p>The Event Book by Summit Leads creates a personalised digital memory experience for weddings, matric dances, birthdays and special events. Guests can contribute their moments to one shared event collection — a keepsake to revisit long after the celebration.</p>
+              <div className="event-book-home-actions">
+                <Link className="button button--primary" href="/services/event-experiences">DISCOVER THE EVENT BOOK <span aria-hidden="true">↗</span></Link>
+                <Link className="text-link" href="/contact?service=Event%20Memory%20Experience">ENQUIRE ABOUT AN EVENT <span aria-hidden="true">↗</span></Link>
+              </div>
+            </div>
+            <div className="event-book-home-art" aria-label="The Event Book digital memory experience preview">
+              <div className="event-book-home-card event-book-home-card--back"><span>THE EVENT BOOK</span><strong>Our day.<br /><em>Our story.</em></strong><small>MEMORIES COLLECTED TOGETHER</small></div>
+              <div className="event-book-home-card event-book-home-card--front"><span>GUEST MEMORY COLLECTION</span><strong>Every moment<br />belongs.</strong><small>WEDDINGS · CELEBRATIONS · SCHOOL EVENTS</small></div>
+            </div>
+          </div>
+        </section>
+
         <section className="section section--about" id="about">
           <div className="section-inner about-layout">
             <div className="about-statement">
