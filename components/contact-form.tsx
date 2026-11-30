@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 
 const serviceOptions = ["B2B Lead Generation", "Lead Generation", "Software Development", "Website Development", "Application Development", "Technology Solutions & Infrastructure", "AI Automation", "CRM & Business Systems", "Event Memory Experience", "Digital Event Website & Guest Album", "Live Memory Wall", "Multiple Services", "Other"];
 
-export function ContactForm({ initialService }: { initialService?: string }) {
+export function ContactForm({ initialService, initialMessage }: { initialService?: string; initialMessage?: string }) {
   const [status, setStatus] = useState<"idle" | "sent" | "error" | "sending">("idle");
   const [message, setMessage] = useState("");
   const defaultService = serviceOptions.includes(initialService ?? "") ? initialService : "";
@@ -56,7 +56,7 @@ export function ContactForm({ initialService }: { initialService?: string }) {
       <label className="field"><span>WhatsApp / phone <b aria-hidden="true">*</b></span><input autoComplete="tel" name="phone" type="tel" inputMode="tel" required minLength={7} maxLength={32} placeholder="+1 / +44 / +27 …" /><small>Enter your number with any international country code, including the + prefix.</small></label>
       <label className="field"><span>Service required <b aria-hidden="true">*</b></span><select name="service" required defaultValue={defaultService}><option value="" disabled>Select a service</option>{serviceOptions.map((service) => <option key={service} value={service}>{service}</option>)}</select></label>
       <label className="field"><span>Project budget <small>optional</small></span><input name="budget" type="text" maxLength={120} placeholder="Optional budget range" /></label>
-      <label className="field field--full"><span>Project details <b aria-hidden="true">*</b></span><textarea name="message" required minLength={10} maxLength={5000} rows={5} placeholder="What are you looking to achieve?" /></label>
+      <label className="field field--full"><span>Project details <b aria-hidden="true">*</b></span><textarea name="message" required minLength={10} maxLength={5000} rows={5} defaultValue={initialMessage} placeholder="What are you looking to achieve?" /></label>
       <div className="honeypot" aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabIndex={-1} autoComplete="off" /></label></div>
       <div className="form-footer field--full">
         <button className="button button--primary" type="submit" disabled={status === "sending"}>{status === "sending" ? "SENDING ENQUIRY…" : "SUBMIT ENQUIRY"} <span aria-hidden="true">↗</span></button>
