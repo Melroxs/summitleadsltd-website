@@ -39,6 +39,7 @@ export default function EventExperiencesPage() {
             <div className="event-book-actions">
               <Link className="button button--primary" href="/contact?service=Event%20Memory%20Experience">PLAN YOUR EVENT EXPERIENCE <span aria-hidden="true">↗</span></Link>
               <a className="text-link" href="#how-it-works">SEE HOW IT WORKS ↓</a>
+              <Link className="text-link" href="/event-book/dashboard">ORGANISER LOGIN ↗</Link>
             </div>
             <div className="event-book-hero-foot"><span>WEDDINGS</span><i /> <span>CELEBRATIONS</span><i /> <span>SCHOOLS</span><i /> <span>CORPORATE EVENTS</span></div>
           </div>
@@ -95,7 +96,7 @@ export default function EventExperiencesPage() {
         </section>
 
         <section className="section event-book-demo">
-          <div className="section-inner event-book-demo-inner"><div><SectionKicker>SEE THE CONCEPT</SectionKicker><h2>Step inside a<br /><em>wedding experience.</em></h2><p>Explore the sample wedding experience and see how an event can be presented as a personalised digital destination.</p></div><a className="button button--primary" href="https://event-book-wedding-demo-melroxs-projects.vercel.app/" target="_blank" rel="noopener noreferrer">VIEW WEDDING DEMO ↗</a></div>
+          <div className="section-inner event-book-demo-inner"><div><SectionKicker>SEE THE CONCEPT</SectionKicker><h2>Step inside a<br /><em>wedding experience.</em></h2><p>Explore the sample wedding experience and see how an event can be presented as a personalised digital destination.</p></div><a className="button button--primary" href="https://event-book-wedding-demo.vercel.app/" target="_blank" rel="noopener noreferrer">VIEW WEDDING DEMO ↗</a></div>
         </section>
 
         <section className="section event-book-quote">
