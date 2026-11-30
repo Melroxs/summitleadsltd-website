@@ -8,15 +8,15 @@ export const metadata = pageMetadata(
   "Discuss lead generation, custom software development, CRM platforms, technology integrations, cloud deployment configuration and AI automation with Summit Leads Ltd.",
 );
 
-type ContactPageProps = { searchParams: Promise<{ service?: string }> };
+type ContactPageProps = { searchParams: Promise<{ service?: string; message?: string }> };
 
 export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const { service } = await searchParams;
+  const { service, message } = await searchParams;
   return (
     <div id="top" className="site-shell">
       <SiteHeader />
       <main className="page-main">
-        <ContactPanel initialService={service} />
+        <ContactPanel initialService={service} initialMessage={message} />
       </main>
       <SiteFooter />
     </div>
