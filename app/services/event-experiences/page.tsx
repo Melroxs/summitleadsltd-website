@@ -49,7 +49,7 @@ export default function EventExperiencesPage() {
         <section className="section event-book-intro">
           <div className="section-inner event-book-intro-grid">
             <div><SectionKicker>ONE EVENT. MANY PERSPECTIVES.</SectionKicker><h2>All the moments.<br /><em>In one place.</em></h2></div>
-            <div><p>Some of the best memories are captured by guests — the friends around the table, the family on the dance floor, the classmates behind the scenes. But those photographs often end up scattered across phones and group chats.</p><p>The Event Book gives everyone a simple way to contribute to one shared event story. It complements professional photography; it doesn't replace it.</p></div>
+            <div><p>Some of the best memories are captured by guests — the friends around the table, the family on the dance floor, the classmates behind the scenes. But those photographs often end up scattered across phones and group chats.</p><p>The Event Book gives everyone a simple way to contribute to one shared event story. It complements professional photography; it doesn&apos;t replace it.</p></div>
           </div>
         </section>
 
@@ -66,7 +66,7 @@ export default function EventExperiencesPage() {
             <SectionKicker>MADE FOR THE MOMENTS THAT MATTER</SectionKicker>
             <h2>One experience.<br /><em>Many ways to celebrate.</em></h2>
             <div className="event-book-use-grid">
-              <article><span>01 / WEDDINGS</span><h3>The Wedding Memory Experience</h3><p>Bring the couple's professional photographs together with the candid moments captured by friends and family.</p></article>
+              <article><span>01 / WEDDINGS</span><h3>The Wedding Memory Experience</h3><p>Bring the couple&apos;s professional photographs together with the candid moments captured by friends and family.</p></article>
               <article><span>02 / SCHOOLS</span><h3>The Matric Dance Digital Yearbook</h3><p>Create a collective event keepsake with memories contributed by the graduating class — one shared story of the evening.</p></article>
               <article><span>03 / CELEBRATIONS</span><h3>The Celebration Memory Book</h3><p>For birthdays, confirmations, anniversaries, graduations, family reunions and milestone occasions.</p></article>
               <article><span>04 / BUSINESS</span><h3>The Corporate Event Collection</h3><p>A branded memory space for team events, conferences, launches and company celebrations.</p></article>
@@ -76,7 +76,7 @@ export default function EventExperiencesPage() {
 
         <section className="section event-book-feature">
           <div className="section-inner event-book-feature-grid">
-            <div><SectionKicker>THE PREMIUM ADD-ON</SectionKicker><h2>Bring the memories<br /><em>onto the big screen.</em></h2><p className="event-book-feature-lead">The Live Memory Wall is an optional event-screen experience: selected, approved guest submissions can be displayed as a slideshow during the celebration.</p><p>Screen availability, moderation, connectivity and event-day support are scoped with each booking. This feature is offered only once the event's display workflow has been confirmed.</p></div>
+            <div><SectionKicker>THE PREMIUM ADD-ON</SectionKicker><h2>Bring the memories<br /><em>onto the big screen.</em></h2><p className="event-book-feature-lead">The Live Memory Wall is an optional event-screen experience: selected, approved guest submissions can be displayed as a slideshow during the celebration.</p><p>Screen availability, moderation, connectivity and event-day support are scoped with each booking. This feature is offered only once the event&apos;s display workflow has been confirmed.</p></div>
             <div className="event-book-screen" aria-label="Illustrative Live Memory Wall preview"><div className="event-book-screen-top"><span>THE EVENT BOOK</span><span>LIVE MEMORY WALL / CONCEPT</span></div><div className="event-book-screen-collage"><div className="memory-tile memory-tile--a">A DAY<br />TO REMEMBER</div><div className="memory-tile memory-tile--b">TOGETHER</div><div className="memory-tile memory-tile--c">OUR PEOPLE</div></div><div className="event-book-screen-bottom">YOUR MOMENTS. ONE SHARED STORY.</div></div>
           </div>
         </section>
@@ -99,7 +99,7 @@ export default function EventExperiencesPage() {
         </section>
 
         <section className="section event-book-quote">
-          <div className="section-inner event-book-quote-inner"><SectionKicker>LET'S CREATE SOMETHING PEOPLE KEEP</SectionKicker><h2>What are you<br /><em>celebrating?</em></h2><p>Tell us a little about your event. We'll come back with a recommended package and a clear scope.</p>
+          <div className="section-inner event-book-quote-inner"><SectionKicker>LET&apos;S CREATE SOMETHING PEOPLE KEEP</SectionKicker><h2>What are you<br /><em>celebrating?</em></h2><p>Tell us a little about your event. We&apos;ll come back with a recommended package and a clear scope.</p>
             <form className="event-book-quick-form" onSubmit={(e) => { e.preventDefault(); window.location.href = "/contact?service=Event%20Memory%20Experience&message=" + encodeURIComponent(message + "\nEvent type: " + eventType + "\nEstimated guests: " + guestCount); }}>
               <label>Event type<select value={eventType} onChange={e => setEventType(e.target.value)}><option>Wedding</option><option>Matric dance / school event</option><option>Birthday or private celebration</option><option>Corporate event</option><option>Other</option></select></label>
               <label>Estimated guests<select value={guestCount} onChange={e => setGuestCount(e.target.value)}><option>Under 50 guests</option><option>50–150 guests</option><option>150–300 guests</option><option>300–600 guests</option><option>600+ guests</option></select></label>
