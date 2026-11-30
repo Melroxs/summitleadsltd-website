@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-const serviceOptions = ["B2B Lead Generation", "Lead Generation", "Software Development", "Website Development", "Application Development", "Technology Solutions & Infrastructure", "AI Automation", "CRM & Business Systems", "Multiple Services", "Other"];
+const serviceOptions = ["B2B Lead Generation", "Lead Generation", "Software Development", "Website Development", "Application Development", "Technology Solutions & Infrastructure", "AI Automation", "CRM & Business Systems", "Event Memory Experience", "Digital Event Website & Guest Album", "Live Memory Wall", "Multiple Services", "Other"];
 
 export function ContactForm({ initialService }: { initialService?: string }) {
   const [status, setStatus] = useState<"idle" | "sent" | "error" | "sending">("idle");
