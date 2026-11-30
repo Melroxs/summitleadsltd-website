@@ -1,7 +1,7 @@
 import { ContactForm } from "@/components/contact-form";
 import { SectionKicker } from "@/components/section-kicker";
 
-export function ContactPanel({ compact = false, initialService }: { compact?: boolean; initialService?: string }) {
+export function ContactPanel({ compact = false, initialService, initialMessage }: { compact?: boolean; initialService?: string; initialMessage?: string }) {
   return (
     <section className={`contact-panel${compact ? " contact-panel--compact" : ""}`} id="contact-form">
       <div className="contact-panel-intro">
@@ -13,7 +13,7 @@ export function ContactPanel({ compact = false, initialService }: { compact?: bo
           <a href="mailto:hello@summitleadsltd.com">hello@summitleadsltd.com</a>
         </div>
       </div>
-      <ContactForm initialService={initialService} />
+      <ContactForm initialService={initialService} initialMessage={initialMessage} />
     </section>
   );
 }
