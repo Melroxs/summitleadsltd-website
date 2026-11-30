@@ -14,6 +14,7 @@ export function SiteFooter() {
           <Link href="/services/lead-generation">Lead generation &amp; sales</Link>
           <Link href="/services/web-development">Software development</Link>
           <Link href="/services/ai-automation">Technology solutions &amp; AI</Link>
+          <Link href="/services/event-experiences">Digital event experiences</Link>
         </div>
         <div className="footer-column">
           <span className="eyebrow">EXPLORE</span>
