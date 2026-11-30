@@ -5,6 +5,7 @@ const links = [
   { label: "Lead generation", href: "/services/lead-generation" },
   { label: "Software development", href: "/services/web-development" },
   { label: "Technology solutions", href: "/services/ai-automation" },
+  { label: "Event experiences", href: "/services/event-experiences" },
   { label: "Portfolio", href: "/#portfolio" },
   { label: "About", href: "/#about" },
 ];
