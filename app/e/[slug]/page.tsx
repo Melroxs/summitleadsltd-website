@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { EventGuestForm } from "@/components/event-guest-form";
+import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -23,6 +24,7 @@ type EventResponse = {
     welcome_message: string | null;
     cover_url: string | null;
     guest_upload_enabled: boolean;
+    theme_config: unknown;
   };
   memories: Memory[];
 };
@@ -46,12 +48,13 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
   }
 
   const event = data.event;
+  const theme = getEventTheme(event.theme_config);
   const dateLabel = event.event_date
     ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${event.event_date}T12:00:00Z`))
     : null;
 
   return (
-    <main className="event-public-page">
+    <main className="event-public-page" data-event-theme={theme.id} style={eventThemeStyle(theme)}>
       <header className="event-public-top"><a href="https://summitleadsltd.com" aria-label="Summit Leads home">SUMMIT LEADS <span>·</span> THE EVENT BOOK</a><span>SHARED MEMORIES</span></header>
       <section className="event-public-hero">
         {event.cover_url ? <div className="event-cover-image"><img src={event.cover_url} alt="" /></div> : null}
