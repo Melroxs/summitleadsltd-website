@@ -66,5 +66,5 @@ export function eventThemeStyle(theme: EventTheme) {
     "--event-muted": theme.palette.muted,
     "--event-accent": theme.palette.accent,
     "--event-accent-soft": theme.palette.accentSoft,
-  } as CSSProperties;
+  } as CSSProperties & Record<string, string>;
 }
