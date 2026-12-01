@@ -54,7 +54,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
     : null;
 
   return (
-    <main className="event-public-page" data-event-theme={theme.id} style={eventThemeStyle(theme)}>
+    <main className="event-public-page" data-event-theme={theme.id} data-event-font={theme.fontStyle} style={eventThemeStyle(theme)}>
       <header className="event-public-top"><a href="https://summitleadsltd.com" aria-label="Summit Leads home">SUMMIT LEADS <span>·</span> THE EVENT BOOK</a><span>SHARED MEMORIES</span></header>
       <section className="event-public-hero">
         {event.cover_url ? <div className="event-cover-image"><img src={event.cover_url} alt="" /></div> : null}
