@@ -133,6 +133,21 @@ export function EventBookDashboard() {
     finally { setBusy(false); }
   }
 
+  async function deleteEvent(item: EventItem) {
+    const confirmed = window.confirm(
+      `Permanently delete "${item.event_name}"? This also deletes every guest photo, video and message collected for this event. This cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await api("", { action: "delete", event_id: item.id });
+      if (selected?.id === item.id) { setSelected(null); setMemories([]); }
+      await refreshEvents();
+      setNotice(`"${item.event_name}" and its collected memories have been permanently deleted.`);
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not delete this event."); }
+    finally { setBusy(false); }
+  }
+
   async function review(item: EventItem) {
     setSelected(item); setMemories([]); setBusy(true); setError("");
     try {
@@ -204,6 +219,7 @@ export function EventBookDashboard() {
                 <div className="event-card-actions">
                   <button type="button" disabled={busy} onClick={() => void updateEvent(item,{status:item.status === "live" ? "draft" : "live"})}>{item.status === "live" ? "UNPUBLISH" : "PUBLISH EVENT"}</button>
                   <button type="button" disabled={busy} onClick={() => void review(item)}>REVIEW ({item.counts.pending})</button>
+                  <button type="button" className="event-delete-button" disabled={busy} onClick={() => void deleteEvent(item)}>DELETE EVENT</button>
                   {item.status === "live" ? <button type="button" disabled={busy} onClick={() => void updateEvent(item,{guest_upload_enabled:!item.guest_upload_enabled})}>{item.guest_upload_enabled ? "PAUSE UPLOADS" : "OPEN UPLOADS"}</button> : null}
                 </div>
               </article>)}</div> : <div className="event-dashboard-empty">Your events will appear here. Create your first collection to get started.</div>}
