@@ -26,3 +26,6 @@
 .event-theme-preview-footer{padding-top:10px;border-top:1px solid}
 .event-theme-hint{margin:12px 0 0;color:#9aa4ae;font-size:10px;line-height:1.6}
 @media(max-width:560px){.event-theme-options{grid-template-columns:1fr}.event-theme-option small{min-height:0}.event-theme-preview-top span:last-child{display:none}.event-theme-studio-heading{align-items:start;flex-direction:column}}
+
+.event-card-actions .event-delete-button{border-color:rgba(240,165,165,.42);color:#f0a5a5;background:rgba(110,30,38,.12)}
+.event-card-actions .event-delete-button:hover{border-color:#f0a5a5;background:rgba(110,30,38,.24)}
