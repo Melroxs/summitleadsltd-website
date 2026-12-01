@@ -5,11 +5,13 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Session } from "@supabase/supabase-js";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { EventThemeStudio } from "@/components/event-theme-studio";
+import { DEFAULT_EVENT_THEME, type EventTheme } from "@/lib/event-themes";
 
 type EventItem = {
   id: string; slug: string; event_name: string; event_type: string; event_date: string | null;
   venue: string | null; status: "draft" | "live" | "archived"; guest_upload_enabled: boolean;
-  guest_url: string; counts: { pending: number; approved: number };
+  guest_url: string; theme_config: EventTheme; counts: { pending: number; approved: number };
 };
 type MemoryItem = {
   id: string; contributor_name: string | null; message: string | null; media_kind: string;
@@ -32,6 +34,7 @@ export function EventBookDashboard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [eventTheme, setEventTheme] = useState<EventTheme>(DEFAULT_EVENT_THEME);
 
   const api = useCallback(async (path: string, body?: Record<string, unknown>) => {
     const active = sessionRef.current;
@@ -111,6 +114,7 @@ export function EventBookDashboard() {
         event_date: data.get("event_date") || null,
         venue: data.get("venue"),
         welcome_message: data.get("welcome_message"),
+        theme_config: eventTheme,
       });
       form.reset();
       setNotice("Event created as a draft. Publish it when you are ready to invite guests.");
@@ -186,6 +190,7 @@ export function EventBookDashboard() {
                 <label>Event date<input name="event_date" type="date" /></label>
                 <label>Venue<input name="venue" maxLength={180} placeholder="Venue or location (optional)" /></label>
                 <label>Welcome message<textarea name="welcome_message" rows={3} maxLength={1200} placeholder="A short welcome for your guests (optional)" /></label>
+                <EventThemeStudio value={eventTheme} onChange={setEventTheme} />
                 <button className="event-dashboard-button" type="submit" disabled={busy}>{busy ? "CREATING…" : "CREATE EVENT"} <span>↗</span></button>
               </form>
             </section>
@@ -193,7 +198,7 @@ export function EventBookDashboard() {
               <div className="event-dashboard-list-heading"><div><span className="event-dashboard-eyebrow">YOUR COLLECTIONS</span><h2>Event <em>dashboard.</em></h2></div><span>{events.length} EVENTS</span></div>
               {events.length ? <div className="event-dashboard-list">{events.map(item => <article className="event-dashboard-card" key={item.id}>
                 <div className="event-card-top"><span className={`event-status event-status-${item.status}`}>{item.status}</span><span>{item.event_type}</span></div>
-                <h3>{item.event_name}</h3><p>{[item.event_date, item.venue].filter(Boolean).join(" · ") || "Date and venue not set"}</p>
+                <h3>{item.event_name}</h3><p>{[item.event_date, item.venue].filter(Boolean).join(" · ") || "Date and venue not set"}</p><p className="event-card-theme">THEME · {item.theme_config?.name || "Midnight Gold"}</p>
                 <div className="event-card-stats"><span><b>{item.counts.pending}</b> awaiting review</span><span><b>{item.counts.approved}</b> approved</span></div>
                 {item.status === "live" ? <div className="event-qr"><img src={`https://api.qrserver.com/v1/create-qr-code/?size=112x112&margin=8&data=${encodeURIComponent(item.guest_url)}`} alt={`QR code for ${item.event_name}`} /><div><span className="event-dashboard-eyebrow">GUEST LINK</span><a href={item.guest_url} target="_blank" rel="noopener noreferrer">{item.guest_url.replace("https://","")}</a><button type="button" onClick={() => void copyLink(item.guest_url)}>COPY LINK ↗</button></div></div> : <p className="event-draft-hint">Publish to activate the guest page and QR code.</p>}
                 <div className="event-card-actions">
