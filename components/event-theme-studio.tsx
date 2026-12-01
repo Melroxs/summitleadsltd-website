@@ -6,8 +6,8 @@ import { EVENT_THEMES, DEFAULT_EVENT_THEME, type EventTheme } from "@/lib/event-
 type Props = { value?: EventTheme; onChange: (theme: EventTheme) => void };
 
 export function EventThemeStudio({ value = DEFAULT_EVENT_THEME, onChange }: Props) {
-  const [active, setActive] = useState(value.id);\n  const selected = active.startsWith("custom-") && active === value.id ? value : EVENT_THEMES.find((theme) => theme.id === active) || DEFAULT_EVENT_THEME;
-  const selected = EVENT_THEMES.find((theme) => theme.id === active) || DEFAULT_EVENT_THEME;
+  const [active, setActive] = useState(value.id);
+  const selected = active.startsWith("custom-") && active === value.id ? value : EVENT_THEMES.find((theme) => theme.id === active) || DEFAULT_EVENT_THEME;
 
   function choose(theme: EventTheme) {
     setActive(theme.id);
