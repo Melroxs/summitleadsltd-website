@@ -8,8 +8,9 @@ const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, p
 const allowedOrigins = new Set(["https://summitleadsltd.com", "https://www.summitleadsltd.com"]);
 function headers(origin: string | null) {
   const preview = !!origin && /^https:\/\/[a-z0-9-]+-melroxs-projects\.vercel\.app$/.test(origin);
+  const demo = !!origin && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
   return {
-    "Access-Control-Allow-Origin": origin && (allowedOrigins.has(origin) || preview) ? origin : "https://summitleadsltd.com",
+    "Access-Control-Allow-Origin": origin && (allowedOrigins.has(origin) || preview || demo) ? origin : "https://summitleadsltd.com",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Vary": "Origin",
@@ -22,12 +23,12 @@ function normalizeTheme(value: unknown) {
   const ids = new Set(["midnight-gold", "ivory-bloom", "garden-party", "modern-minimal", "confetti-pop", "corporate-noir"]);
   const id = value && typeof value === "object" ? String((value as Record<string, unknown>).id || "") : "";
   const themes: Record<string, Record<string, unknown>> = {
-    "midnight-gold": { id, name: "Midnight Gold", mood: "Elegant, timeless and premium", fontStyle: "editorial", backgroundStyle: "midnight", palette: { background: "#080b12", surface: "#121a27", text: "#f6f3ed", muted: "#aeb7c1", accent: "#d6bf88", accentSoft: "#eadfc4" } },
-    "ivory-bloom": { id, name: "Ivory Bloom", mood: "Romantic, gentle and refined", fontStyle: "classic", backgroundStyle: "ivory", palette: { background: "#fbf7f1", surface: "#fffdf9", text: "#382f31", muted: "#84777a", accent: "#b77e83", accentSoft: "#ead5d2" } },
-    "garden-party": { id, name: "Garden Party", mood: "Fresh, relaxed and organic", fontStyle: "classic", backgroundStyle: "garden", palette: { background: "#f3f4ec", surface: "#fbfcf7", text: "#26372e", muted: "#6f8074", accent: "#718b69", accentSoft: "#dce6d5" } },
-    "modern-minimal": { id, name: "Modern Minimal", mood: "Clean, modern and understated", fontStyle: "modern", backgroundStyle: "minimal", palette: { background: "#f4f5f6", surface: "#ffffff", text: "#171b20", muted: "#68727d", accent: "#397b88", accentSoft: "#d9e9eb" } },
-    "confetti-pop": { id, name: "Confetti Pop", mood: "Joyful, colourful and youthful", fontStyle: "playful", backgroundStyle: "confetti", palette: { background: "#fff8ef", surface: "#ffffff", text: "#29243a", muted: "#777187", accent: "#e2765b", accentSoft: "#f9dfd4" } },
-    "corporate-noir": { id, name: "Corporate Noir", mood: "Executive, composed and contemporary", fontStyle: "modern", backgroundStyle: "corporate", palette: { background: "#111820", surface: "#1b2732", text: "#f1f4f6", muted: "#a4b0bb", accent: "#78a9b3", accentSoft: "#c8e0e2" } },
+    "midnight-gold": { id: "midnight-gold", name: "Midnight Gold", mood: "Elegant, timeless and premium", fontStyle: "editorial", backgroundStyle: "midnight", palette: { background: "#080b12", surface: "#121a27", text: "#f6f3ed", muted: "#aeb7c1", accent: "#d6bf88", accentSoft: "#eadfc4" } },
+    "ivory-bloom": { id: "ivory-bloom", name: "Ivory Bloom", mood: "Romantic, gentle and refined", fontStyle: "classic", backgroundStyle: "ivory", palette: { background: "#fbf7f1", surface: "#fffdf9", text: "#382f31", muted: "#84777a", accent: "#b77e83", accentSoft: "#ead5d2" } },
+    "garden-party": { id: "garden-party", name: "Garden Party", mood: "Fresh, relaxed and organic", fontStyle: "classic", backgroundStyle: "garden", palette: { background: "#f3f4ec", surface: "#fbfcf7", text: "#26372e", muted: "#6f8074", accent: "#718b69", accentSoft: "#dce6d5" } },
+    "modern-minimal": { id: "modern-minimal", name: "Modern Minimal", mood: "Clean, modern and understated", fontStyle: "modern", backgroundStyle: "minimal", palette: { background: "#f4f5f6", surface: "#ffffff", text: "#171b20", muted: "#68727d", accent: "#397b88", accentSoft: "#d9e9eb" } },
+    "confetti-pop": { id: "confetti-pop", name: "Confetti Pop", mood: "Joyful, colourful and youthful", fontStyle: "playful", backgroundStyle: "confetti", palette: { background: "#fff8ef", surface: "#ffffff", text: "#29243a", muted: "#777187", accent: "#e2765b", accentSoft: "#f9dfd4" } },
+    "corporate-noir": { id: "corporate-noir", name: "Corporate Noir", mood: "Executive, composed and contemporary", fontStyle: "modern", backgroundStyle: "corporate", palette: { background: "#111820", surface: "#1b2732", text: "#f1f4f6", muted: "#a4b0bb", accent: "#78a9b3", accentSoft: "#c8e0e2" } },
   };
   return ids.has(id) ? themes[id] : themes["midnight-gold"];
 }
@@ -73,15 +74,41 @@ Deno.serve(async (req) => {
       const { data: event } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
       if (!event) return reply({ error: "Event not found." }, 404, origin);
       const status = requestUrl.searchParams.get("status") || "pending";
-      const { data, error } = await admin.from("memory_items")
-        .select("id, contributor_name, message, media_kind, object_path, moderation_status, created_at")
-        .eq("event_id", eventId).eq("moderation_status", status)
-        .order("created_at", { ascending: false }).limit(100);
+      let query = admin.from("memory_items")
+        .select("id, contributor_name, message, media_kind, object_path, moderation_status, created_at, contributor_album_id")
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: false }).limit(200);
+      if (status !== "all") query = query.eq("moderation_status", status);
+      const { data, error } = await query;
       if (error) return reply({ error: "Could not load event memories." }, 500, origin);
+
+      const { data: albums, error: albumsError } = await admin.from("contributor_albums")
+        .select("id, album_title, first_name, last_name, created_at")
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: true });
+      if (albumsError) return reply({ error: "Could not load albums." }, 500, origin);
+
+      const albumMap = new Map((albums || []).map((a) => [a.id, a]));
       const paths = (data || []).filter((item) => item.object_path).map((item) => item.object_path);
       const signed = paths.length ? await admin.storage.from("event-memories").createSignedUrls(paths, 3600) : { data: [] };
       const signedMap = new Map((signed.data || []).map((item) => [item.path, item.signedUrl]));
-      return reply({ memories: (data || []).map((item) => ({ ...item, media_url: item.object_path ? signedMap.get(item.object_path) || null : null })) }, 200, origin);
+
+      return reply({
+        memories: (data || []).map((item) => {
+          const album = item.contributor_album_id ? albumMap.get(item.contributor_album_id) : null;
+          return {
+            ...item,
+            album_title: album?.album_title || null,
+            media_url: item.object_path ? signedMap.get(item.object_path) || null : null,
+          };
+        }),
+        albums: (albums || []).map((a) => ({
+          id: a.id,
+          album_title: a.album_title,
+          first_name: a.first_name || "",
+          last_name: a.last_name || "",
+        })),
+      }, 200, origin);
     }
     return reply({ error: "Unknown action." }, 400, origin);
   }
@@ -148,6 +175,9 @@ Deno.serve(async (req) => {
       if (storageError) return reply({ error: "Could not remove all uploaded event files. The event has been kept; please try again." }, 500, origin);
     }
 
+    await admin.from("memory_items").delete().eq("event_id", eventId);
+    await admin.from("contributor_albums").delete().eq("event_id", eventId);
+
     const { error: deleteError } = await admin.from("events").delete()
       .eq("id", eventId).eq("owner_id", user.id);
     if (deleteError) return reply({ error: "Uploaded files were removed, but the event record could not be deleted. Please retry." }, 500, origin);
@@ -155,18 +185,64 @@ Deno.serve(async (req) => {
     return reply({ success: true, deleted_event_id: eventId }, 200, origin);
   }
 
+  if (body.action === "create_album") {
+    const eventId = String(body.event_id || "");
+    const albumTitle = String(body.album_title || "").trim().slice(0, 100);
+    if (!eventId || albumTitle.length < 1) return reply({ error: "Provide an event and album title." }, 400, origin);
+    const { data: event } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
+    if (!event) return reply({ error: "Event not found." }, 404, origin);
+    const { data, error } = await admin.from("contributor_albums").insert({
+      event_id: eventId,
+      album_title: albumTitle,
+      first_name: "Organiser",
+      last_name: "Album",
+    }).select("id, album_title, first_name, last_name").single();
+    if (error) return reply({ error: "Could not create album." }, 500, origin);
+    return reply({ album: data }, 201, origin);
+  }
+
+  if (body.action === "move_memory") {
+    const memoryId = String(body.memory_id || "");
+    const albumId = String(body.album_id || "");
+    if (!memoryId || !albumId) return reply({ error: "Choose a contribution and destination album." }, 400, origin);
+    const { data: item } = await admin.from("memory_items").select("id, event_id, moderation_status").eq("id", memoryId).maybeSingle();
+    if (!item) return reply({ error: "Contribution not found." }, 404, origin);
+    const { data: event } = await admin.from("events").select("id").eq("id", item.event_id).eq("owner_id", user.id).maybeSingle();
+    if (!event) return reply({ error: "Contribution not found." }, 404, origin);
+    const { data: album } = await admin.from("contributor_albums").select("id").eq("id", albumId).eq("event_id", item.event_id).maybeSingle();
+    if (!album) return reply({ error: "Album does not belong to this event." }, 400, origin);
+    const { error } = await admin.from("memory_items").update({ contributor_album_id: albumId }).eq("id", memoryId);
+    if (error) return reply({ error: "Could not move contribution." }, 500, origin);
+    return reply({ success: true }, 200, origin);
+  }
+
   if (body.action === "moderate") {
     const memoryId = String(body.memory_id || "");
     const moderationStatus = String(body.moderation_status || "");
+    const albumId = String(body.album_id || "");
     if (!["approved", "rejected"].includes(moderationStatus)) return reply({ error: "Choose approve or reject." }, 400, origin);
     const { data: item } = await admin.from("memory_items").select("id, event_id, object_path")
       .eq("id", memoryId).maybeSingle();
     if (!item) return reply({ error: "Memory not found." }, 404, origin);
     const { data: event } = await admin.from("events").select("id").eq("id", item.event_id).eq("owner_id", user.id).maybeSingle();
     if (!event) return reply({ error: "Memory not found." }, 404, origin);
-    const { error } = await admin.from("memory_items").update({ moderation_status: moderationStatus }).eq("id", memoryId);
+
+    if (moderationStatus === "approved") {
+      if (!albumId) return reply({ error: "Choose an album before approving." }, 400, origin);
+      const { data: album } = await admin.from("contributor_albums").select("id").eq("id", albumId).eq("event_id", item.event_id).maybeSingle();
+      if (!album) return reply({ error: "Album does not belong to this event." }, 400, origin);
+      const { error } = await admin.from("memory_items").update({
+        moderation_status: "approved",
+        contributor_album_id: albumId,
+      }).eq("id", memoryId);
+      if (error) return reply({ error: "Could not update this memory." }, 500, origin);
+      return reply({ success: true }, 200, origin);
+    }
+
+    // rejected
+    const { error } = await admin.from("memory_items").update({ moderation_status: "rejected" }).eq("id", memoryId);
     if (error) return reply({ error: "Could not update this memory." }, 500, origin);
-    if (moderationStatus === "rejected" && item.object_path) await admin.storage.from("event-memories").remove([item.object_path]);
+    if (item.object_path) await admin.storage.from("event-memories").remove([item.object_path]);
     return reply({ success: true }, 200, origin);
   }
 
