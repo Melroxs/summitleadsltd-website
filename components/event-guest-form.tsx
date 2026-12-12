@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-type ContributorProfile = { token: string; firstName: string; lastName: string; albumTitle: string };
+type ContributorProfile = { token: string; firstName: string; lastName: string; albumTitle: string; albumId?: string };
 
 function makeBrowserToken() {
   const bytes = new Uint8Array(32);
@@ -72,7 +72,7 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Your contribution could not be sent. Please try again.");
 
-      const nextProfile = { token, firstName: firstName.trim(), lastName: lastName.trim(), albumTitle: albumTitle.trim() };
+      const nextProfile = { token, firstName: firstName.trim(), lastName: lastName.trim(), albumTitle: albumTitle.trim(), albumId: result.album_id as string | undefined };
       try {
         localStorage.setItem(`event-book-contributor:${slug}`, JSON.stringify(nextProfile));
       } catch {
@@ -96,7 +96,9 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       {!identityLoaded ? <div className="guest-profile-loading">Preparing your personal contribution album…</div> : null}
       {identityLoaded && profile && !editingIdentity ? (
         <div className="guest-saved-profile">
-          <div><span>YOUR CONTRIBUTION ALBUM</span><strong>{profile.albumTitle}</strong><small>{profile.firstName} {profile.lastName}</small></div>
+          <div><span>YOUR CONTRIBUTION ALBUM</span><strong>{profile.albumTitle}</strong><small>{profile.firstName} {profile.lastName}</small>
+            {profile.albumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${profile.albumId}`}>VIEW MY ALBUM ↗</Link> : null}
+          </div>
           <button type="button" onClick={() => setEditingIdentity(true)}>EDIT DETAILS</button>
         </div>
       ) : null}
