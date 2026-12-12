@@ -14,7 +14,7 @@ type EventItem = {
   guest_url: string; theme_config: EventTheme; counts: { pending: number; approved: number };
 };
 type MemoryItem = {
-  id: string; contributor_name: string | null; message: string | null; media_kind: string;
+  id: string; contributor_name: string | null; album_title: string | null; message: string | null; media_kind: string;
   media_url: string | null;
 };
 
@@ -230,7 +230,7 @@ export function EventBookDashboard() {
             {busy ? <p>Loading…</p> : memories.length ? <div className="event-review-grid">{memories.map(memory => <article className="event-review-card" key={memory.id}>
               {memory.media_url && memory.media_kind === "photo" ? <img src={memory.media_url} alt="Guest submission" /> : null}
               {memory.media_url && memory.media_kind === "video" ? <video src={memory.media_url} controls playsInline /> : null}
-              {memory.message ? <p>{memory.message}</p> : null}<small>FROM {memory.contributor_name || "A GUEST"}</small>
+              {memory.message ? <p>{memory.message}</p> : null}<small>FROM {memory.contributor_name || "A GUEST"}</small>{memory.album_title ? <small>ALBUM · {memory.album_title}</small> : null}
               <div><button type="button" disabled={busy} onClick={() => void moderate(memory,"approved")}>APPROVE</button><button type="button" disabled={busy} onClick={() => void moderate(memory,"rejected")}>REJECT</button></div>
             </article>)}</div> : <div className="event-dashboard-empty">No pending submissions. You are all caught up.</div>}
           </section> : null}
