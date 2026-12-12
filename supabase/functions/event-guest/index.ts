@@ -1,108 +1,126 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
 
-const url = Deno.env.get("SUPABASE_URL")!;
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+const admin = createClient(supabaseUrl, serviceKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
-const allowedOrigins = new Set(["https://summitleadsltd.com", "https://www.summitleadsltd.com"]);
-function headers(origin: string | null) {
-  const preview = !!origin && /^https:\/\/[a-z0-9-]+-melroxs-projects\.vercel\.app$/.test(origin);
-  const demo = !!origin && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
+const allowedOrigins = new Set([
+  "https://summitleadsltd.com",
+  "https://www.summitleadsltd.com",
+  "https://event-book-wedding-demo.vercel.app",
+  "https://event-book-wedding-demo-melroxs-projects.vercel.app",
+  "https://event-book-wedding-demo-jietoa39p-melroxs-projects.vercel.app",
+]);
+
+function corsHeaders(origin: string | null) {
+  const isPreview = !!origin && /^https:\/\/[a-z0-9-]+-melroxs-projects\.vercel\.app$/.test(origin);
+  const allowed = origin && (allowedOrigins.has(origin) || isPreview) ? origin : "https://summitleadsltd.com";
   return {
-    "Access-Control-Allow-Origin": origin && (allowedOrigins.has(origin) || preview || demo) ? origin : "*",
+    "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Vary": "Origin",
   };
 }
-function reply(data: unknown, status = 200, origin: string | null = null) {
-  return new Response(JSON.stringify(data), { status, headers: { ...headers(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+function json(data: unknown, status = 200, origin: string | null = null) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
 }
 
-const MAX_BYTES = 50 * 1024 * 1024;
-const ALLOWED_IMAGE = new Set(["image/jpeg", "image/png", "image/webp", "image/heic"]);
-const ALLOWED_VIDEO = new Set(["video/mp4", "video/quicktime", "video/webm"]);
+async function sha256(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const allowedMime = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/heic", "heic"],
+  ["video/mp4", "mp4"],
+  ["video/quicktime", "mov"],
+  ["video/webm", "webm"],
+]);
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
-  if (req.method === "OPTIONS") return new Response("ok", { headers: headers(origin) });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
 
-  const requestUrl = new URL(req.url);
-  const slug = requestUrl.searchParams.get("slug") || "";
-  if (!slug) return reply({ error: "Event not found." }, 404, origin);
+  const url = new URL(req.url);
+  const slug = (url.searchParams.get("slug") || "").toLowerCase().trim();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({ error: "A valid event link is required." }, 400, origin);
 
-  const { data: event, error: eventError } = await admin.from("events")
-    .select("id, slug, event_name, event_type, event_date, venue, welcome_message, cover_url, guest_upload_enabled, theme_config, status")
+  const { data: event, error: eventError } = await admin
+    .from("events")
+    .select("id, slug, event_name, event_type, event_date, venue, welcome_message, cover_image_path, status, guest_upload_enabled, theme_config")
     .eq("slug", slug)
     .eq("status", "live")
     .maybeSingle();
-  if (eventError || !event) return reply({ error: "Event not found." }, 404, origin);
+
+  if (eventError || !event) return json({ error: "This event is not available." }, 404, origin);
 
   if (req.method === "GET") {
-    const albumId = requestUrl.searchParams.get("album_id") || "";
-
-    // Public albums with approved counts + covers
-    const { data: albumsRaw } = await admin.from("contributor_albums")
-      .select("id, album_title, first_name, last_name, created_at")
+    const albumId = url.searchParams.get("album_id");
+    let albumQuery = admin.from("contributor_albums")
+      .select("id, first_name, last_name, album_title, created_at")
       .eq("event_id", event.id)
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: false });
+    if (albumId) albumQuery = albumQuery.eq("id", albumId);
+    const { data: albums, error: albumError } = await albumQuery;
+    if (albumError) return json({ error: "Could not load this event's albums." }, 500, origin);
+    if (albumId && !albums?.length) return json({ error: "This contributor album is not available." }, 404, origin);
 
-    const { data: approvedItems } = await admin.from("memory_items")
-      .select("id, contributor_album_id, media_kind, object_path, message, contributor_name, created_at")
+    let memoryQuery = admin.from("memory_items")
+      .select("id, contributor_name, message, media_kind, object_path, created_at, contributor_album_id")
       .eq("event_id", event.id)
       .eq("moderation_status", "approved")
-      .order("created_at", { ascending: false });
+      .eq("consent_to_display", true)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (albumId) memoryQuery = memoryQuery.eq("contributor_album_id", albumId);
+    const { data: memories, error } = await memoryQuery;
+    if (error) return json({ error: "Could not load this event's memories." }, 500, origin);
 
-    const byAlbum: Record<string, typeof approvedItems> = {};
-    for (const item of approvedItems || []) {
-      const key = item.contributor_album_id || "_none";
-      (byAlbum[key] ||= []).push(item);
-    }
-
-    const paths = (approvedItems || []).filter((i) => i.object_path).map((i) => i.object_path as string);
+    const paths = (memories || []).filter((item) => item.object_path).map((item) => item.object_path);
     const signed = paths.length ? await admin.storage.from("event-memories").createSignedUrls(paths, 3600) : { data: [] };
-    const signedMap = new Map((signed.data || []).map((s) => [s.path, s.signedUrl]));
-
-    if (albumId) {
-      const album = (albumsRaw || []).find((a) => a.id === albumId);
-      if (!album) return reply({ error: "Album not found." }, 404, origin);
-      const items = byAlbum[albumId] || [];
-      return reply({
-        event: { event_name: event.event_name, theme_config: event.theme_config },
-        album: {
-          id: album.id,
-          contributor_name: [album.first_name, album.last_name].filter(Boolean).join(" ").trim() || "Guests",
-          album_title: album.album_title,
-          item_count: items.length,
-          cover_url: items.find((i) => i.media_kind === "photo" && i.object_path)?.object_path
-            ? signedMap.get(items.find((i) => i.media_kind === "photo" && i.object_path)!.object_path!) || null
-            : null,
-        },
-        memories: items.map((item) => ({
-          id: item.id,
-          contributor_name: item.contributor_name,
-          message: item.message,
-          media_kind: item.media_kind,
-          created_at: item.created_at,
-          media_url: item.object_path ? signedMap.get(item.object_path) || null : null,
-        })),
-      }, 200, origin);
+    const signedMap = new Map((signed.data || []).map((item) => [item.path, item.signedUrl]));
+    let coverUrl: string | null = null;
+    if (event.cover_image_path) {
+      const cover = await admin.storage.from("event-memories").createSignedUrl(event.cover_image_path, 3600);
+      coverUrl = cover.data?.signedUrl || null;
     }
 
-    const albums = (albumsRaw || []).map((album) => {
-      const items = byAlbum[album.id] || [];
-      const coverPath = items.find((i) => i.media_kind === "photo" && i.object_path)?.object_path || null;
+    const shapedMemories = (memories || []).map((item) => ({
+      id: item.id,
+      contributor_album_id: item.contributor_album_id,
+      contributor_name: item.contributor_name,
+      message: item.message,
+      media_kind: item.media_kind,
+      created_at: item.created_at,
+      media_url: item.object_path ? signedMap.get(item.object_path) || null : null,
+    }));
+    const groupedAlbums = (albums || []).map((album) => {
+      const items = shapedMemories.filter((item) => item.contributor_album_id === album.id);
+      const firstMedia = items.find((item) => item.media_url);
       return {
         id: album.id,
-        contributor_name: [album.first_name, album.last_name].filter(Boolean).join(" ").trim() || "Guests",
+        first_name: album.first_name,
+        last_name: album.last_name,
+        contributor_name: [album.first_name, album.last_name].filter(Boolean).join(" "),
         album_title: album.album_title,
-        item_count: items.length,
-        cover_url: coverPath ? signedMap.get(coverPath) || null : null,
         created_at: album.created_at,
+        item_count: items.length,
+        cover_url: firstMedia?.media_url || null,
       };
-    }).filter((a) => a.item_count > 0);
+    }).filter((album) => album.item_count > 0 || !!albumId);
 
-    return reply({
+    return json({
       event: {
         slug: event.slug,
         event_name: event.event_name,
@@ -110,96 +128,99 @@ Deno.serve(async (req) => {
         event_date: event.event_date,
         venue: event.venue,
         welcome_message: event.welcome_message,
-        cover_url: event.cover_url,
-        guest_upload_enabled: event.guest_upload_enabled,
         theme_config: event.theme_config,
+        cover_url: coverUrl,
+        guest_upload_enabled: event.guest_upload_enabled,
       },
-      memories: [],
-      albums,
-      selectable_albums: (albumsRaw || []).map((a) => ({
-        id: a.id,
-        album_title: a.album_title,
-        first_name: a.first_name,
-        last_name: a.last_name,
-      })),
+      albums: groupedAlbums,
+      selectable_albums: (albums || []).map((album) => ({ id: album.id, album_title: album.album_title, first_name: album.first_name, last_name: album.last_name })),
+      album: albumId ? groupedAlbums[0] || null : null,
+      memories: shapedMemories,
     }, 200, origin);
   }
 
-  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405, origin);
-  if (!event.guest_upload_enabled) return reply({ error: "Guest contributions are currently closed for this event." }, 403, origin);
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
+  if (!event.guest_upload_enabled) return json({ error: "Guest contributions are currently closed." }, 403, origin);
 
   let form: FormData;
-  try { form = await req.formData(); } catch { return reply({ error: "Invalid form data." }, 400, origin); }
-  const action = String(form.get("action") || "");
+  try {
+    form = await req.formData();
+  } catch {
+    return json({ error: "Please submit a valid form." }, 400, origin);
+  }
+
+  const action = String(form.get("action") || "contribute");
+  const firstName = String(form.get("first_name") || "").trim().slice(0, 60);
+  const lastName = String(form.get("last_name") || "").trim().slice(0, 60);
+  const albumTitle = String(form.get("album_title") || "").trim().slice(0, 100);
 
   if (action === "create_album") {
-    const albumTitle = String(form.get("album_title") || "").trim().slice(0, 100);
-    const firstName = String(form.get("first_name") || "").trim().slice(0, 60);
-    const lastName = String(form.get("last_name") || "").trim().slice(0, 60);
-    if (!albumTitle) return reply({ error: "Please enter a title for your new album." }, 400, origin);
-    if (!firstName || !lastName) return reply({ error: "Please enter your first name and surname before creating the album." }, 400, origin);
-    const { data, error } = await admin.from("contributor_albums").insert({
-      event_id: event.id,
-      album_title: albumTitle,
-      first_name: firstName,
-      last_name: lastName,
-    }).select("id, album_title, first_name, last_name").single();
-    if (error) return reply({ error: "The album could not be created." }, 500, origin);
-    return reply({ album: data }, 201, origin);
+    if (!albumTitle) return json({ error: "Please enter a title for the new album." }, 400, origin);
+    if (!firstName || !lastName) return json({ error: "Please enter your first name and surname so the album organiser details can be recorded." }, 400, origin);
+    const { data: createdAlbum, error: createError } = await admin.from("contributor_albums")
+      .insert({ event_id: event.id, browser_token_hash: null, first_name: firstName, last_name: lastName, album_title: albumTitle })
+      .select("id, album_title, first_name, last_name")
+      .single();
+    if (createError || !createdAlbum) return json({ error: "The album could not be created. Please try again." }, 500, origin);
+    return json({ success: true, album: createdAlbum, message: "Your shared album has been created. Anyone can now contribute from their own device." }, 201, origin);
   }
 
-  if (action === "contribute") {
-    const albumId = String(form.get("album_id") || "");
-    const firstName = String(form.get("first_name") || "").trim().slice(0, 60);
-    const lastName = String(form.get("last_name") || "").trim().slice(0, 60);
-    const message = String(form.get("message") || "").trim().slice(0, 1500);
-    const consent = String(form.get("consent_to_display") || "");
-    const file = form.get("file");
+  const albumId = String(form.get("album_id") || "").trim();
+  const contributorName = [firstName, lastName].filter(Boolean).join(" ").slice(0, 120);  const consent = form.get("consent_to_display") === "true";
+  const fileEntry = form.get("file");
+  const file = fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
 
-    if (!albumId) return reply({ error: "Please select an existing album or create a new one." }, 400, origin);
-    if (!firstName || !lastName) return reply({ error: "Please enter your first name and surname." }, 400, origin);
-    if (consent !== "true") return reply({ error: "Please confirm you have permission to share this content." }, 400, origin);
+  if (!/^[0-9a-f-]{36}$/i.test(albumId)) return json({ error: "Please select an album or create a new one before contributing." }, 400, origin);
+  if (!contributorName) return json({ error: "Please enter your name so the organiser knows who shared this contribution." }, 400, origin);
+  const { data: selectedAlbum } = await admin.from("contributor_albums").select("id").eq("id", albumId).eq("event_id", event.id).maybeSingle();
+  if (!selectedAlbum) return json({ error: "That album could not be found for this event. Please refresh and select an album again." }, 404, origin);
+  if (!consent) return json({ error: "Please confirm that the organiser may review and display your contribution." }, 400, origin);
+  if (!message && !file) return json({ error: "Add a photo, video or message before submitting." }, 400, origin);
+  if (file && file.size > 50 * 1024 * 1024) return json({ error: "Each upload must be 50 MB or smaller." }, 413, origin);
 
-    const { data: album } = await admin.from("contributor_albums").select("id").eq("id", albumId).eq("event_id", event.id).maybeSingle();
-    if (!album) return reply({ error: "The selected album was not found for this event." }, 400, origin);
+  const clientIp = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ipHash = await sha256(clientIp + ":" + event.id);
+  await admin.from("guest_submission_rate_limits").delete().eq("event_id", event.id).lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  const windowStart = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { count } = await admin.from("guest_submission_rate_limits")
+    .select("id", { count: "exact", head: true })
+    .eq("event_id", event.id)
+    .eq("ip_hash", ipHash)
+    .gte("created_at", windowStart);
+  if ((count || 0) >= 10) return json({ error: "You've reached the short-term upload limit. Please try again later." }, 429, origin);
+  await admin.from("guest_submission_rate_limits").insert({ event_id: event.id, ip_hash: ipHash });
 
-    let mediaKind: "photo" | "video" | "message" = "message";
-    let objectPath: string | null = null;
-
-    if (file && typeof file === "object" && "size" in file && (file as File).size > 0) {
-      const f = file as File;
-      if (f.size > MAX_BYTES) return reply({ error: "Files must be 50 MB or smaller." }, 400, origin);
-      const type = f.type || "";
-      if (ALLOWED_IMAGE.has(type)) mediaKind = "photo";
-      else if (ALLOWED_VIDEO.has(type)) mediaKind = "video";
-      else return reply({ error: "Unsupported file type. Use JPG, PNG, WebP, HEIC, MP4, MOV or WebM." }, 400, origin);
-
-      const ext = type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : type === "image/heic" ? "heic" : type === "video/mp4" ? "mp4" : type === "video/quicktime" ? "mov" : "webm";
-      objectPath = `${event.id}/${albumId}/${crypto.randomUUID()}.${ext}`;
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      const { error: uploadError } = await admin.storage.from("event-memories").upload(objectPath, bytes, { contentType: type, upsert: false });
-      if (uploadError) return reply({ error: "Your file could not be uploaded. Please try again." }, 500, origin);
-    } else if (!message) {
-      return reply({ error: "Add a message or choose a photo or video to share." }, 400, origin);
-    }
-
-    const contributorName = `${firstName} ${lastName}`.trim();
-    const { error: insertError } = await admin.from("memory_items").insert({
-      event_id: event.id,
-      contributor_album_id: albumId,
-      contributor_name: contributorName,
-      message: message || null,
-      media_kind: mediaKind,
-      object_path: objectPath,
-      moderation_status: "pending",
+  let objectPath: string | null = null;
+  let mediaKind: "photo" | "video" | "message" = "message";
+  if (file) {
+    const mime = file.type.toLowerCase();
+    const extension = allowedMime.get(mime);
+    if (!extension) return json({ error: "Please upload a JPG, PNG, WebP, HEIC, MP4, MOV or WebM file." }, 415, origin);
+    mediaKind = mime.startsWith("video/") ? "video" : "photo";
+    objectPath = `${event.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await admin.storage.from("event-memories").upload(objectPath, await file.arrayBuffer(), {
+      contentType: mime,
+      cacheControl: "3600",
+      upsert: false,
     });
-    if (insertError) {
-      if (objectPath) await admin.storage.from("event-memories").remove([objectPath]);
-      return reply({ error: "Your contribution could not be saved. Please try again." }, 500, origin);
-    }
-
-    return reply({ message: "Your contribution has been added and sent to the organiser for review." }, 201, origin);
+    if (uploadError) return json({ error: "The upload could not be saved. Please try again." }, 500, origin);
   }
 
-  return reply({ error: "Unknown action." }, 400, origin);
+  const { error: insertError } = await admin.from("memory_items").insert({
+    event_id: event.id,
+    contributor_album_id: albumId,
+    contributor_name: contributorName,
+    message: message || null,
+    media_kind: mediaKind,
+    object_path: objectPath,
+    moderation_status: "pending",
+    consent_to_display: true,
+  });
+
+  if (insertError) {
+    if (objectPath) await admin.storage.from("event-memories").remove([objectPath]);
+    return json({ error: "Your contribution could not be saved. Please try again." }, 500, origin);
+  }
+
+  return json({ success: true, album_id: albumId, message: "Thank you. Your contribution has been added to the selected album and sent to the event organiser for review." }, 201, origin);
 });
