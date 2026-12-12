@@ -7,7 +7,7 @@ type Props = { value?: EventTheme; onChange: (theme: EventTheme) => void };
 
 export function EventThemeStudio({ value = DEFAULT_EVENT_THEME, onChange }: Props) {
   const [active, setActive] = useState(value.id);
-  const selected = EVENT_THEMES.find((theme) => theme.id === active) || DEFAULT_EVENT_THEME;
+  const selected = active.startsWith("custom-") && active === value.id ? value : EVENT_THEMES.find((theme) => theme.id === active) || DEFAULT_EVENT_THEME;
 
   function choose(theme: EventTheme) {
     setActive(theme.id);
@@ -18,7 +18,7 @@ export function EventThemeStudio({ value = DEFAULT_EVENT_THEME, onChange }: Prop
     <section className="event-theme-studio" aria-label="Event theme designer">
       <div className="event-theme-studio-heading">
         <div><span className="event-dashboard-eyebrow">THE LOOK AND FEEL</span><h3>Choose your <em>theme.</em></h3></div>
-        <span className="event-theme-count">6 DESIGN DIRECTIONS</span>
+        <span className="event-theme-count">6 CURATED DESIGN DIRECTIONS</span>
       </div>
       <div className="event-theme-options">
         {EVENT_THEMES.map((theme) => (

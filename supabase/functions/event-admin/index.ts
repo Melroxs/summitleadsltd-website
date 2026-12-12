@@ -19,6 +19,50 @@ function reply(data: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(data), { status, headers: { ...headers(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 function normalizeTheme(value: unknown) {
+  const presets: Record<string, Record<string, unknown>> = {
+    "midnight-gold": { id: "midnight-gold", name: "Midnight Gold", mood: "Elegant, timeless and premium", fontStyle: "editorial", backgroundStyle: "midnight", palette: { background: "#080b12", surface: "#121a27", text: "#f6f3ed", muted: "#aeb7c1", accent: "#d6bf88", accentSoft: "#eadfc4" } },
+    "ivory-bloom": { id: "ivory-bloom", name: "Ivory Bloom", mood: "Romantic, gentle and refined", fontStyle: "classic", backgroundStyle: "ivory", palette: { background: "#fbf7f1", surface: "#fffdf9", text: "#382f31", muted: "#84777a", accent: "#b77e83", accentSoft: "#ead5d2" } },
+    "garden-party": { id: "garden-party", name: "Garden Party", mood: "Fresh, relaxed and organic", fontStyle: "classic", backgroundStyle: "garden", palette: { background: "#f3f4ec", surface: "#fbfcf7", text: "#26372e", muted: "#6f8074", accent: "#718b69", accentSoft: "#dce6d5" } },
+    "modern-minimal": { id: "modern-minimal", name: "Modern Minimal", mood: "Clean, modern and understated", fontStyle: "modern", backgroundStyle: "minimal", palette: { background: "#f4f5f6", surface: "#ffffff", text: "#171b20", muted: "#68727d", accent: "#397b88", accentSoft: "#d9e9eb" } },
+    "confetti-pop": { id: "confetti-pop", name: "Confetti Pop", mood: "Joyful, colourful and youthful", fontStyle: "playful", backgroundStyle: "confetti", palette: { background: "#fff8ef", surface: "#ffffff", text: "#29243a", muted: "#777187", accent: "#e2765b", accentSoft: "#f9dfd4" } },
+    "corporate-noir": { id: "corporate-noir", name: "Corporate Noir", mood: "Executive, composed and contemporary", fontStyle: "modern", backgroundStyle: "corporate", palette: { background: "#111820", surface: "#1b2732", text: "#f1f4f6", muted: "#a4b0bb", accent: "#78a9b3", accentSoft: "#c8e0e2" } },
+  };
+  const raw = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  const id = typeof raw.id === "string" ? raw.id : "";
+  if (presets[id]) return presets[id];
+  const p = raw.palette && typeof raw.palette === "object" ? raw.palette as Record<string, unknown> : {};
+  const hex = (key: string, fallback: string) => typeof p[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(p[key] as string) ? p[key] : fallback;
+  if (!id.startsWith("custom-")) return presets["midnight-gold"];
+  const fallback = presets["midnight-gold"].palette as Record<string, string>;
+  const fontStyle = ["editorial", "classic", "modern", "playful"].includes(String(raw.fontStyle)) ? raw.fontStyle : "modern";
+  return {
+    id: id.slice(0, 72), name: typeof raw.name === "string" ? raw.name.slice(0, 70) : "Custom Theme",
+    description: typeof raw.description === "string" ? raw.description.slice(0, 180) : "A custom-designed event theme.",
+    mood: typeof raw.mood === "string" ? raw.mood.slice(0, 100) : "Personalised and distinctive",
+    fontStyle, backgroundStyle: "custom",
+    palette: { background: hex("background", fallback.background), surface: hex("surface", fallback.surface), text: hex("text", fallback.text), muted: hex("muted", fallback.muted), accent: hex("accent", fallback.accent), accentSoft: hex("accentSoft", fallback.accentSoft) },
+  };
+}mport { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
+
+const url = Deno.env.get("SUPABASE_URL")!;
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+const allowedOrigins = new Set(["https://summitleadsltd.com", "https://www.summitleadsltd.com"]);
+function headers(origin: string | null) {
+  const preview = !!origin && /^https:\/\/[a-z0-9-]+-melroxs-projects\.vercel\.app$/.test(origin);
+  return {
+    "Access-Control-Allow-Origin": origin && (allowedOrigins.has(origin) || preview) ? origin : "https://summitleadsltd.com",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+function reply(data: unknown, status = 200, origin: string | null = null) {
+  return new Response(JSON.stringify(data), { status, headers: { ...headers(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+function normalizeTheme(value: unknown) {
   const ids = new Set(["midnight-gold", "ivory-bloom", "garden-party", "modern-minimal", "confetti-pop", "corporate-noir"]);
   const id = value && typeof value === "object" ? String((value as Record<string, unknown>).id || "") : "";
   const themes: Record<string, Record<string, unknown>> = {
