@@ -64,6 +64,9 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   if (eventError || !event) return json({ error: "This event is not available." }, 404, origin);
+  // Keep a non-null binding for the helpers below; TypeScript drops the check
+  // above inside a nested function.
+  const activeEvent = event;
 
   if (req.method === "GET") {
     const albumId = url.searchParams.get("album_id");
@@ -154,9 +157,46 @@ Deno.serve(async (req) => {
   const lastName = String(form.get("last_name") || "").trim().slice(0, 60);
   const albumTitle = String(form.get("album_title") || "").trim().slice(0, 100);
 
+  // Guests at one venue share one Wi-Fi address, so a limit per address punishes
+  // the whole room. Give each guest device a small limit and keep a much higher
+  // limit per network to stop abuse from a single host. The prefix keeps album
+  // creation and uploads on separate budgets, so a guest who creates an album
+  // still has the full upload allowance.
+  const clientIp = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const deviceId = String(form.get("device_id") || "").trim().slice(0, 80);
+  const windowStart = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+
+  await admin.from("guest_submission_rate_limits").delete().eq("event_id", activeEvent.id).lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+
+  async function countRecent(key: string) {
+    const { count } = await admin.from("guest_submission_rate_limits")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", activeEvent.id)
+      .eq("ip_hash", key)
+      .gte("created_at", windowStart);
+    return count || 0;
+  }
+
+  async function enforceLimit(prefix: string, deviceLimit: number, networkLimit: number, tooMany: string) {
+    const networkKey = `${prefix}i:` + await sha256(clientIp + ":" + activeEvent.id);
+    const deviceKey = deviceId ? `${prefix}d:` + await sha256(deviceId + ":" + activeEvent.id) : null;
+    if (deviceKey && await countRecent(deviceKey) >= deviceLimit) {
+      return json({ error: tooMany }, 429, origin, { "Retry-After": "300" });
+    }
+    if (await countRecent(networkKey) >= networkLimit) {
+      return json({ error: "Many memories were sent from this network in the last 10 minutes. Please try again in a few minutes." }, 429, origin, { "Retry-After": "300" });
+    }
+    await admin.from("guest_submission_rate_limits").insert(deviceKey
+      ? [{ event_id: activeEvent.id, ip_hash: networkKey }, { event_id: activeEvent.id, ip_hash: deviceKey }]
+      : [{ event_id: activeEvent.id, ip_hash: networkKey }]);
+    return null;
+  }
+
   if (action === "create_album") {
     if (!albumTitle) return json({ error: "Please enter a title for the new album." }, 400, origin);
     if (!firstName || !lastName) return json({ error: "Please enter your first name and surname so the album organiser details can be recorded." }, 400, origin);
+    const limited = await enforceLimit("a:", 5, 60, "You have created several albums in the last 10 minutes. Please use one of them, or wait a few minutes.");
+    if (limited) return limited;
     const { data: createdAlbum, error: createError } = await admin.from("contributor_albums")
       .insert({ event_id: event.id, browser_token_hash: null, first_name: firstName, last_name: lastName, album_title: albumTitle })
       .select("id, album_title, first_name, last_name")
@@ -166,7 +206,8 @@ Deno.serve(async (req) => {
   }
 
   const albumId = String(form.get("album_id") || "").trim();
-  const contributorName = [firstName, lastName].filter(Boolean).join(" ").slice(0, 120);  const message = String(form.get("message") || "").trim().slice(0, 1500);
+  const contributorName = [firstName, lastName].filter(Boolean).join(" ").slice(0, 120);
+  const message = String(form.get("message") || "").trim().slice(0, 1500);
   const consent = form.get("consent_to_display") === "true";
   const fileEntry = form.get("file");
   const file = fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
@@ -179,37 +220,8 @@ Deno.serve(async (req) => {
   if (!message && !file) return json({ error: "Add a photo, video or message before submitting." }, 400, origin);
   if (file && file.size > 50 * 1024 * 1024) return json({ error: "Each upload must be 50 MB or smaller." }, 413, origin);
 
-  // Guests at one venue share one Wi-Fi address, so a limit per address punishes
-  // the whole room. Give each guest device a small limit and keep a much higher
-  // limit per network to stop abuse from a single host.
-  const clientIp = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const networkKey = "i:" + await sha256(clientIp + ":" + event.id);
-  const deviceId = String(form.get("device_id") || "").trim().slice(0, 80);
-  const deviceKey = deviceId ? "d:" + await sha256(deviceId + ":" + event.id) : null;
-
-  const windowStart = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const DEVICE_LIMIT = 10;
-  const NETWORK_LIMIT = 300;
-  await admin.from("guest_submission_rate_limits").delete().eq("event_id", event.id).lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
-
-  async function countRecent(key: string) {
-    const { count } = await admin.from("guest_submission_rate_limits")
-      .select("id", { count: "exact", head: true })
-      .eq("event_id", event.id)
-      .eq("ip_hash", key)
-      .gte("created_at", windowStart);
-    return count || 0;
-  }
-
-  if (deviceKey && await countRecent(deviceKey) >= DEVICE_LIMIT) {
-    return json({ error: "You have sent 10 memories in the last 10 minutes. Please wait a few minutes and try again." }, 429, origin, { "Retry-After": "300" });
-  }
-  if (await countRecent(networkKey) >= NETWORK_LIMIT) {
-    return json({ error: "Many memories were sent from this network in the last 10 minutes. Please try again in a few minutes." }, 429, origin, { "Retry-After": "300" });
-  }
-  await admin.from("guest_submission_rate_limits").insert(deviceKey
-    ? [{ event_id: event.id, ip_hash: networkKey }, { event_id: event.id, ip_hash: deviceKey }]
-    : [{ event_id: event.id, ip_hash: networkKey }]);
+  const limited = await enforceLimit("", 10, 300, "You have sent 10 memories in the last 10 minutes. Please wait a few minutes and try again.");
+  if (limited) return limited;
 
   let objectPath: string | null = null;
   let mediaKind: "photo" | "video" | "message" = "message";
