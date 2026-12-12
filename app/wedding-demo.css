@@ -41,3 +41,35 @@
 .book-end{text-align:center;margin-top:70px;font:10px Arial,sans-serif;letter-spacing:.15em}
 @media(max-width:650px){.book-memories{grid-template-columns:1fr}}
 @media print{body{background:white!important}.book-toolbar{display:none}.digital-book{padding:0}.book-cover{min-height:90vh;break-after:page}.book-memory{break-inside:avoid}.book-memories{gap:14px}.book-end{break-before:page}}
+
+
+/* Guest identity and contributor album experience */
+.guest-identity-fields{border:1px solid rgba(214,191,136,.28);padding:22px;margin:0 0 22px;display:grid;gap:16px;min-width:0}
+.guest-identity-fields legend{padding:0 8px;color:var(--eb-gold);font:10px monospace;letter-spacing:.12em;text-transform:uppercase}
+.guest-identity-fields>p{margin:0;color:var(--eb-muted);font-size:13px;line-height:1.6}
+.guest-identity-fields label,.guest-form>label{display:grid;gap:9px}
+.guest-identity-fields label span,.guest-form>label>span{font-size:13px;color:var(--eb-cream)}
+.guest-identity-fields input{width:100%;min-height:48px;padding:12px 14px;background:#0c131c;border:1px solid #ffffff28;color:var(--eb-cream);font:14px Arial,sans-serif}
+.guest-saved-profile{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;margin:0 0 22px;background:rgba(214,191,136,.08);border:1px solid rgba(214,191,136,.3)}
+.guest-saved-profile>div{display:grid;gap:6px}
+.guest-saved-profile span,.guest-saved-profile small{font:9px monospace;letter-spacing:.12em;color:var(--eb-muted)}
+.guest-saved-profile strong{font:24px Georgia,serif;color:var(--eb-gold)}
+.guest-saved-profile button,.guest-cancel-edit{background:none;border:1px solid rgba(214,191,136,.4);padding:10px 12px;color:var(--eb-gold);font:9px monospace;letter-spacing:.1em;cursor:pointer}
+.guest-profile-loading{color:var(--eb-muted);font-size:13px;padding:14px 0}
+.contributor-album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.contributor-album-card{display:block;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.025);transition:transform .2s ease,border-color .2s ease}
+.contributor-album-card:hover{transform:translateY(-4px);border-color:rgba(214,191,136,.6)}
+.contributor-album-cover{height:245px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#263443,#101720)}
+.contributor-album-cover>img{width:100%;height:100%;object-fit:cover}
+.contributor-album-cover>span{font:52px Georgia,serif;color:var(--eb-gold)}
+.contributor-album-cover>small{position:absolute;bottom:12px;right:12px;padding:8px 10px;background:rgba(5,8,12,.8);color:#fff;font:9px monospace;letter-spacing:.1em}
+.contributor-album-info{padding:20px}
+.contributor-album-info>span{font:10px monospace;letter-spacing:.12em;color:var(--eb-gold);text-transform:uppercase}
+.contributor-album-info h3{font:26px/1.15 Georgia,serif;font-weight:400;margin:12px 0 18px}
+.contributor-album-info>small{font:9px monospace;letter-spacing:.1em;color:var(--eb-muted)}
+.contributor-album-hero{text-align:center;padding:95px 7vw 75px;border-bottom:1px solid rgba(255,255,255,.1)}
+.contributor-album-hero>p{margin:28px 0 10px;color:var(--eb-gold);font:11px monospace;letter-spacing:.15em;text-transform:uppercase}
+.contributor-album-hero h1{font:500 clamp(44px,7vw,82px)/1.05 Georgia,serif;margin:12px 0 25px}
+.contributor-album-hero>span:last-child{font:10px monospace;letter-spacing:.12em;color:var(--eb-muted)}
+@media(max-width:850px){.contributor-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.contributor-album-grid{grid-template-columns:1fr}.contributor-album-cover{height:230px}.guest-saved-profile{align-items:flex-start;flex-direction:column}.contributor-album-hero{padding:70px 6vw 55px}}
