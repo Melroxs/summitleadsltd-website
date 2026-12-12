@@ -76,3 +76,12 @@
 
 .guest-view-album{display:inline-block;margin-top:8px;color:var(--eb-gold);font:9px monospace;letter-spacing:.1em;text-decoration:none}
 .guest-view-album:hover{text-decoration:underline}
+
+.guest-album-mode{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.guest-album-mode button,.guest-create-album-button{border:1px solid rgba(214,191,136,.42);background:transparent;color:var(--eb-muted);padding:12px 15px;font:9px monospace;letter-spacing:.1em;cursor:pointer}
+.guest-album-mode button.is-active,.guest-album-mode button:hover,.guest-create-album-button:hover{background:rgba(214,191,136,.12);border-color:var(--eb-gold);color:var(--eb-gold)}
+.guest-create-album{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin:12px 0}
+.guest-create-album-button{min-height:44px;color:var(--eb-gold)}
+.guest-uploader-name{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.guest-identity-fields select{width:100%;padding:14px 15px;background:#111a24;color:#fff;border:1px solid rgba(255,255,255,.2);font:14px Georgia,serif}
+@media(max-width:560px){.guest-create-album,.guest-uploader-name{grid-template-columns:1fr}.guest-create-album-button{width:100%}}
