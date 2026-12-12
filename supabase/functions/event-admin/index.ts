@@ -69,6 +69,9 @@ Deno.serve(async (req) => {
       const { data: event } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
       if (!event) return reply({ error: "Event not found." }, 404, origin);
       const status = requestUrl.searchParams.get("status") || "pending";
+      const pageSize = 100;
+      const requestedOffset = Number.parseInt(requestUrl.searchParams.get("offset") || "0", 10);
+      const offset = Number.isFinite(requestedOffset) ? Math.max(0, Math.min(requestedOffset, 1000000)) : 0;
       const { data: eventAlbums, error: albumsError } = await admin.from("contributor_albums")
         .select("id, album_title, first_name, last_name").eq("event_id", eventId).order("created_at", { ascending: true });
       if (albumsError) return reply({ error: "Could not load event albums." }, 500, origin);
@@ -77,8 +80,12 @@ Deno.serve(async (req) => {
         .eq("event_id", eventId);
       // "all" includes rejected items so a moderator can see them and undo a mistake.
       if (status !== "all") memoryQuery = memoryQuery.eq("moderation_status", status);
-      const { data, error } = await memoryQuery.order("created_at", { ascending: false }).limit(200);
+      // Fetch one extra row to determine whether another page exists.
+      const { data: pageData, error } = await memoryQuery.order("created_at", { ascending: false })
+        .range(offset, offset + pageSize);
       if (error) return reply({ error: "Could not load event memories." }, 500, origin);
+      const hasMore = (pageData || []).length > pageSize;
+      const data = (pageData || []).slice(0, pageSize);
       const albumIds = [...new Set((data || []).map((item) => item.contributor_album_id).filter(Boolean))];
       const { data: albums } = albumIds.length
         ? await admin.from("contributor_albums").select("id, album_title, first_name, last_name").in("id", albumIds)
@@ -94,7 +101,7 @@ Deno.serve(async (req) => {
           ? [albumMap.get(item.contributor_album_id)?.first_name, albumMap.get(item.contributor_album_id)?.last_name].filter(Boolean).join(" ")
           : item.contributor_name,
         media_url: item.object_path ? signedMap.get(item.object_path) || null : null,
-      })) }, 200, origin);
+      })), has_more: hasMore, next_offset: hasMore ? offset + pageSize : null }, 200, origin);
     }
     return reply({ error: "Unknown action." }, 400, origin);
   }
