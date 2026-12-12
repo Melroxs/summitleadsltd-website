@@ -19,3 +19,7 @@
 .wedding-footer{padding:28px 6vw;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);color:#929da7;font-size:9px}.wedding-footer a{color:var(--eb-gold)}
 @media(max-width:850px){.wedding-hero{grid-template-columns:1fr;padding-top:65px}.wedding-hero-art{min-height:500px}.wedding-features{grid-template-columns:1fr;gap:28px}.wedding-proof{margin-top:42px}}
 @media(max-width:520px){.wedding-nav{padding:0 5vw}.wedding-hero{padding:55px 6vw 50px}.wedding-hero h1{font-size:54px}.wedding-photo{width:78%;min-height:390px}.wedding-hero-art{min-height:430px}.wedding-features,.wedding-cta{padding:65px 7vw}.wedding-footer{padding:25px 6vw;flex-direction:column}}
+
+.event-memory-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 24px}
+.event-memory-actions a{padding:12px 16px;border:1px solid rgba(214,191,136,.4);color:#d6bf88;font:10px monospace;letter-spacing:.1em}
+.event-memory-actions a:hover{background:rgba(214,191,136,.1)}
