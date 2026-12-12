@@ -32,24 +32,6 @@ function guestBaseUrl(origin: string | null) {
 function reply(data: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(data), { status, headers: { ...headers(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
-function normalizeTheme(value: unknown) {
-  const ids = new Set(["midnight-gold", "ivory-bloom", "garden-party", "modern-minimal", "confetti-pop", "corporate-noir"]);
-  const id = value && typeof value === "object" ? String((value as Record<string, unknown>).id || "") : "";
-  const themes: Record<string, Record<string, unknown>> = {
-    "midnight-gold": { id, name: "Midnight Gold", mood: "Elegant, timeless and premium", fontStyle: "editorial", backgroundStyle: "midnight", palette: { background: "#080b12", surface: "#121a27", text: "#f6f3ed", muted: "#aeb7c1", accent: "#d6bf88", accentSoft: "#eadfc4" } },
-    "ivory-bloom": { id, name: "Ivory Bloom", mood: "Romantic, gentle and refined", fontStyle: "classic", backgroundStyle: "ivory", palette: { background: "#fbf7f1", surface: "#fffdf9", text: "#382f31", muted: "#84777a", accent: "#b77e83", accentSoft: "#ead5d2" } },
-    "garden-party": { id, name: "Garden Party", mood: "Fresh, relaxed and organic", fontStyle: "classic", backgroundStyle: "garden", palette: { background: "#f3f4ec", surface: "#fbfcf7", text: "#26372e", muted: "#6f8074", accent: "#718b69", accentSoft: "#dce6d5" } },
-    "modern-minimal": { id, name: "Modern Minimal", mood: "Clean, modern and understated", fontStyle: "modern", backgroundStyle: "minimal", palette: { background: "#f4f5f6", surface: "#ffffff", text: "#171b20", muted: "#68727d", accent: "#397b88", accentSoft: "#d9e9eb" } },
-    "confetti-pop": { id, name: "Confetti Pop", mood: "Joyful, colourful and youthful", fontStyle: "playful", backgroundStyle: "confetti", palette: { background: "#fff8ef", surface: "#ffffff", text: "#29243a", muted: "#777187", accent: "#e2765b", accentSoft: "#f9dfd4" } },
-    "corporate-noir": { id, name: "Corporate Noir", mood: "Executive, composed and contemporary", fontStyle: "modern", backgroundStyle: "corporate", palette: { background: "#111820", surface: "#1b2732", text: "#f1f4f6", muted: "#a4b0bb", accent: "#78a9b3", accentSoft: "#c8e0e2" } },
-  };
-  return ids.has(id) ? themes[id] : themes["midnight-gold"];
-}
-
-function slugify(value: string) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
-}
-
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: headers(origin) });
@@ -121,28 +103,6 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply({ error: "Invalid request body." }, 400, origin); }
 
-  if (body.action === "create") {
-    const eventName = String(body.event_name || "").trim().slice(0, 120);
-    const eventType = String(body.event_type || "").trim().slice(0, 60);
-    if (eventName.length < 2 || eventType.length < 2) return reply({ error: "Please provide an event name and event type." }, 400, origin);
-    const baseSlug = slugify(String(body.slug || eventName)) || "event";
-    const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 6)}`;
-    const { data, error } = await admin.from("events").insert({
-      owner_id: user.id,
-      slug,
-      event_name: eventName,
-      event_type: eventType,
-      event_date: body.event_date || null,
-      venue: String(body.venue || "").trim().slice(0, 180) || null,
-      welcome_message: String(body.welcome_message || "").trim().slice(0, 1200) || null,
-      theme_config: normalizeTheme(body.theme_config),
-      status: "draft",
-      guest_upload_enabled: true,
-    }).select("id, slug, event_name, event_type, event_date, venue, status, guest_upload_enabled, created_at").single();
-    if (error) return reply({ error: "Could not create the event. Please check the details and try again." }, 500, origin);
-    return reply({ event: { ...data, guest_url: `${guestBaseUrl(origin)}/e/${data.slug}` } }, 201, origin);
-  }
-
   if (body.action === "update") {
     const eventId = String(body.event_id || "");
     const { data: event } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
@@ -151,7 +111,6 @@ Deno.serve(async (req) => {
     for (const field of ["event_name", "event_type", "event_date", "venue", "welcome_message", "status", "guest_upload_enabled"]) {
       if (body[field] !== undefined) updates[field] = body[field];
     }
-    if (body.theme_config !== undefined) updates.theme_config = normalizeTheme(body.theme_config);
     if (updates.status && !["draft", "live", "archived"].includes(String(updates.status))) return reply({ error: "Invalid event status." }, 400, origin);
     const { data, error } = await admin.from("events").update(updates).eq("id", eventId)
       .select("id, slug, event_name, event_type, event_date, venue, status, guest_upload_enabled").single();
