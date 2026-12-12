@@ -85,3 +85,11 @@
 .guest-uploader-name{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .guest-identity-fields select{width:100%;padding:14px 15px;background:#111a24;color:#fff;border:1px solid rgba(255,255,255,.2);font:14px Georgia,serif}
 @media(max-width:560px){.guest-create-album,.guest-uploader-name{grid-template-columns:1fr}.guest-create-album-button{width:100%}}
+
+.moderator-album-field{display:grid;gap:8px;margin:14px 0 8px}
+.moderator-album-field>span{font:9px monospace;letter-spacing:.12em;color:var(--eb-muted)}
+.moderator-album-field select,.moderator-create-album input{width:100%;min-width:0;padding:12px;background:#111a24;color:#fff;border:1px solid rgba(214,191,136,.35);font:13px Georgia,serif}
+.moderator-new-album{margin:6px 0 12px!important;background:transparent!important;border:1px solid rgba(214,191,136,.35)!important;color:var(--eb-gold)!important}
+.moderator-create-album{display:flex;gap:8px;margin:8px 0 12px}
+.moderator-create-album button{flex:0 0 auto}
+.event-review-card>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
