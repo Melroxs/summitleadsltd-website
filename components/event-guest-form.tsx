@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { isHeicCandidate, MAX_UPLOAD_BYTES, prepareUpload } from "../lib/heic-upload";
 
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -9,6 +10,7 @@ type Album = { id: string; album_title: string; first_name?: string | null; last
 
 export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boolean }) {
   const [busy, setBusy] = useState(false);
+  const [converting, setConverting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -88,6 +90,23 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     data.set("last_name", lastName.trim());
     setBusy(true); setFeedback(null);
     try {
+      const fileEntry = data.get("file");
+      if (fileEntry instanceof File && fileEntry.size > 0 && isHeicCandidate(fileEntry)) {
+        setConverting(true);
+        try {
+          const prepared = await prepareUpload(fileEntry);
+          if (prepared.file.size > MAX_UPLOAD_BYTES) {
+            throw new Error("The converted photo is still larger than 50 MB.");
+          }
+          data.set("file", prepared.file, prepared.file.name);
+        } catch (error) {
+          console.error("HEIC conversion failed", error);
+          setFeedback({ kind: "error", text: "We could not convert this iPhone photo. Please share it as a JPG, or take a screenshot of it, and try again." });
+          return;
+        } finally {
+          setConverting(false);
+        }
+      }
       const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
         method: "POST", headers: { apikey: publicKey }, body: data,
       });
@@ -137,9 +156,10 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
         {selectedAlbumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${selectedAlbumId}`}>VIEW SELECTED ALBUM ↗</Link> : null}
       </fieldset>
       <label><span>Your message <small>optional if you upload a photo or video</small></span><textarea name="message" maxLength={1500} rows={4} placeholder="Share a wish, a favourite moment or a few words for the hosts…" /></label>
-      <label className="guest-upload"><span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB</small></span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm" /></label>
+      <label className="guest-upload"><span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB · iPhone HEIC photos become JPG automatically</small></span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" /></label>
       <label className="guest-consent"><input name="consent_to_display" type="checkbox" value="true" required /><span>I confirm that I have permission to share this content and agree that the event organiser may review it and display it in the event memory collection.</span></label>
-      <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? "SENDING…" : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
+      {converting ? <p className="guest-feedback" role="status" aria-live="polite">Converting your iPhone photo to JPG…</p> : null}
+      <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? (converting ? "CONVERTING PHOTO…" : "SENDING…") : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
       {feedback ? <p className={`guest-feedback guest-feedback--${feedback.kind}`} role="status" aria-live="polite">{feedback.text}</p> : null}
       <p className="guest-note">Albums are shared collections: family members and friends can contribute from different devices. Contributions stay private until the event organiser approves them. See our <Link href="/privacy">Privacy Policy</Link> for more information.</p>
     </form>
