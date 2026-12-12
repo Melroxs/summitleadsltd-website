@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { isHeicCandidate, MAX_UPLOAD_BYTES, prepareUpload } from "../lib/heic-upload";
+import { isVideoCandidate, MAX_VIDEO_SECONDS, readVideoDuration } from "../lib/media-limits";
 
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -65,6 +66,8 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       data.set("album_title", albumTitle.trim());
       data.set("first_name", firstName.trim());
       data.set("last_name", lastName.trim());
+      const device = deviceId();
+      if (device) data.set("device_id", device);
       const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
         method: "POST", headers: { apikey: publicKey }, body: data,
       });
@@ -93,7 +96,27 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     if (!firstName.trim() || !lastName.trim()) {
       setFeedback({ kind: "error", text: "Please enter your first name and surname." }); return;
     }
+    // Read the form now: React clears event.currentTarget after the first await.
     const form = event.currentTarget;
+    // Check the file on the guest's device first. A slow upload that the server
+    // then rejects is a bad experience on a phone at a venue.
+    const chosen = form.elements.namedItem("file");
+    const chosenFile = chosen instanceof HTMLInputElement ? chosen.files?.[0] : undefined;
+    if (chosenFile) {
+      if (chosenFile.size > MAX_UPLOAD_BYTES && !isHeicCandidate(chosenFile)) {
+        setFeedback({ kind: "error", text: "That file is larger than 50 MB. Please share a shorter video or a smaller photo." }); return;
+      }
+      if (isVideoCandidate(chosenFile)) {
+        try {
+          const seconds = await readVideoDuration(chosenFile);
+          if (seconds > MAX_VIDEO_SECONDS + 0.5) {
+            setFeedback({ kind: "error", text: `Please share a video of ${MAX_VIDEO_SECONDS} seconds or less. You can trim it in your phone's photo app.` }); return;
+          }
+        } catch {
+          // Some phone formats hide their length. The size and type checks still apply.
+        }
+      }
+    }
     const data = new FormData(form);
     data.set("action", "contribute");
     data.set("album_id", selectedAlbumId);
@@ -169,7 +192,7 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
         {selectedAlbumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${selectedAlbumId}`}>VIEW SELECTED ALBUM ↗</Link> : null}
       </fieldset>
       <label><span>Your message <small>optional if you upload a photo or video</small></span><textarea name="message" maxLength={1500} rows={4} placeholder="Share a wish, a favourite moment or a few words for the hosts…" /></label>
-      <label className="guest-upload"><span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB · iPhone HEIC photos become JPG automatically</small></span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" /></label>
+      <label className="guest-upload"><span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB · videos up to 60 seconds · iPhone HEIC photos become JPG automatically</small></span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" /></label>
       <label className="guest-consent"><input name="consent_to_display" type="checkbox" value="true" required /><span>I confirm that I have permission to share this content and agree that the event organiser may review it and display it in the event memory collection.</span></label>
       {converting ? <p className="guest-feedback" role="status" aria-live="polite">Converting your iPhone photo to JPG…</p> : null}
       <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? (converting ? "CONVERTING PHOTO…" : "SENDING…") : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
