@@ -55,7 +55,8 @@ a template picker or a theme editor.
 - Guests never receive a service key. The public endpoint signs media URLs for
   3,600 seconds.
 - Only approved memories with consent are public.
-- Rejecting a submission removes its stored file.
+- A rejected submission stays hidden from guests. Its file is kept so the
+  decision can be undone.
 
 ## What was removed and why
 
@@ -71,13 +72,37 @@ six preset themes. Both are gone:
 that existing events, which store a `theme_config` value, keep their current
 look. New bespoke sites can ignore it.
 
-## What was kept on the backend
+## Upload limits
 
-No backend code changed for this architecture change.
+One venue Wi-Fi gives every guest the same network address. A limit per address
+blocked the whole room, so the limit is now per guest device:
 
-- `supabase/functions/event-guest` is unchanged.
-- `supabase/functions/event-admin` is unchanged. Its `create` action is no
-  longer called by the app, but it stays deployed until a separate, tested
-  backend change removes it. Removing it is not required for the product and
-  would need an Edge Function deploy.
+- 10 submissions per device per 10 minutes.
+- 300 submissions per network per 10 minutes, as an abuse stop.
+- The guest form sends a random `device_id` that it keeps in the browser.
+- A blocked request returns 429 and `Retry-After: 300`.
+
+The limits use the existing `guest_submission_rate_limits` table. Each request
+writes one row per key. No table change was needed.
+
+## Moderation undo
+
+A moderator can undo a decision:
+
+- Reject no longer deletes the file. The item becomes `rejected` and stays
+  hidden from guests.
+- The review panel lists rejected items and offers `RESTORE FOR REVIEW`, which
+  puts the item back in the pending queue.
+- Each approve, reject, move or restore writes one JSON audit line to the Edge
+  Function log: actor, event, memory, action, status and time.
+- Rejected files stay in the bucket until the event is deleted. Deleting the
+  event still removes every file for that event.
+
+## What stays in the backend
+
+- `supabase/functions/event-guest` and `event-admin` keep their existing
+  contracts. `event-admin` gains a `restore` action and stops deleting files on
+  reject. Both need a deploy before the new behaviour is live.
+- The `create` action in `event-admin` is no longer called by the app, but it
+  stays until a separate, tested backend change removes it.
 - Tables, the `event-memories` bucket and every RLS policy are unchanged.
