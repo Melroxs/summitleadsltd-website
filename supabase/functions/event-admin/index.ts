@@ -16,7 +16,18 @@ function headers(origin: string | null) {
   };
 }
 function guestBaseUrl(origin: string | null) {
-  return origin && origin.includes("event-book-wedding-demo") ? "https://event-book-wedding-demo.vercel.app" : "https://summitleadsltd.com";
+  // Keep campaign links on the live site, but let preview and deployment hosts
+  // share their own guest links instead of pointing every visitor at production.
+  if (origin) {
+    try {
+      const { protocol, hostname } = new URL(origin);
+      const isKnownHost = hostname === "summitleadsltd.com" || hostname === "www.summitleadsltd.com" || /(^|\.)vercel\.app$/.test(hostname);
+      if (protocol === "https:" && isKnownHost) return origin.replace(/\/$/, "");
+    } catch {
+      // fall through to the production site
+    }
+  }
+  return "https://summitleadsltd.com";
 }
 function reply(data: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(data), { status, headers: { ...headers(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -60,7 +71,7 @@ Deno.serve(async (req) => {
         .eq("owner_id", user.id).order("created_at", { ascending: false });
       if (error) return reply({ error: "Could not load your events." }, 500, origin);
       const eventIds = (data || []).map((event) => event.id);
-      let counts: Record<string, { pending: number; approved: number }> = {};
+      const counts: Record<string, { pending: number; approved: number }> = {};
       if (eventIds.length) {
         const { data: items } = await admin.from("memory_items").select("event_id, moderation_status").in("event_id", eventIds);
         for (const item of items || []) {
@@ -82,8 +93,8 @@ Deno.serve(async (req) => {
       let memoryQuery = admin.from("memory_items")
         .select("id, contributor_name, contributor_album_id, message, media_kind, object_path, moderation_status, created_at")
         .eq("event_id", eventId);
+      // "all" includes rejected items so a moderator can see them and undo a mistake.
       if (status !== "all") memoryQuery = memoryQuery.eq("moderation_status", status);
-      else memoryQuery = memoryQuery.neq("moderation_status", "rejected");
       const { data, error } = await memoryQuery.order("created_at", { ascending: false }).limit(200);
       if (error) return reply({ error: "Could not load event memories." }, 500, origin);
       const albumIds = [...new Set((data || []).map((item) => item.contributor_album_id).filter(Boolean))];
@@ -188,7 +199,7 @@ Deno.serve(async (req) => {
     return reply({ success: true, album }, 201, origin);
   }
 
-  if (body.action === "moderate" || body.action === "move_memory") {
+  if (body.action === "moderate" || body.action === "move_memory" || body.action === "restore") {
     const memoryId = String(body.memory_id || "");
     const moderationStatus = String(body.moderation_status || "");
     const targetAlbumId = String(body.album_id || "");
@@ -204,13 +215,21 @@ Deno.serve(async (req) => {
     if (!album) return reply({ error: "That album does not belong to this event. Refresh and choose another album." }, 400, origin);
     const updates: Record<string, unknown> = { contributor_album_id: targetAlbumId };
     if (body.action === "moderate") updates.moderation_status = moderationStatus;
+    if (body.action === "restore") updates.moderation_status = "pending";
     const { error } = await admin.from("memory_items").update(updates).eq("id", memoryId);
     if (error) return reply({ error: "Could not update this contribution." }, 500, origin);
-    if (body.action === "moderate" && moderationStatus === "rejected" && item.object_path) {
-      const { error: storageError } = await admin.storage.from("event-memories").remove([item.object_path]);
-      if (storageError) return reply({ error: "The submission was rejected, but its stored file could not be removed." }, 500, origin);
-    }
-    return reply({ success: true, album_id: targetAlbumId }, 200, origin);
+    // A rejected file stays in storage so a mistake can be undone. Hidden items
+    // are never shown to guests, and the file goes when the event is deleted.
+    console.log(JSON.stringify({
+      audit: "memory-moderation",
+      actor: user.id,
+      event_id: item.event_id,
+      memory_id: memoryId,
+      action: body.action,
+      status: updates.moderation_status ?? "moved",
+      at: new Date().toISOString(),
+    }));
+    return reply({ success: true, album_id: targetAlbumId, moderation_status: updates.moderation_status ?? undefined }, 200, origin);
   }
 
   return reply({ error: "Unknown action." }, 400, origin);
