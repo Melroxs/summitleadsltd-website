@@ -8,6 +8,17 @@ const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 type Album = { id: string; album_title: string; first_name?: string | null; last_name?: string | null };
 
+// A stable per-browser id lets the server limit one guest, not the whole venue.
+function deviceId() {
+  try {
+    const saved = localStorage.getItem("event-book-device");
+    if (saved) return saved;
+    const created = crypto.randomUUID();
+    localStorage.setItem("event-book-device", created);
+    return created;
+  } catch { return ""; }
+}
+
 export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boolean }) {
   const [busy, setBusy] = useState(false);
   const [converting, setConverting] = useState(false);
@@ -88,6 +99,8 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     data.set("album_id", selectedAlbumId);
     data.set("first_name", firstName.trim());
     data.set("last_name", lastName.trim());
+    const device = deviceId();
+    if (device) data.set("device_id", device);
     setBusy(true); setFeedback(null);
     try {
       const fileEntry = data.get("file");
