@@ -166,7 +166,8 @@ Deno.serve(async (req) => {
   }
 
   const albumId = String(form.get("album_id") || "").trim();
-  const contributorName = [firstName, lastName].filter(Boolean).join(" ").slice(0, 120);  const consent = form.get("consent_to_display") === "true";
+  const contributorName = [firstName, lastName].filter(Boolean).join(" ").slice(0, 120);  const message = String(form.get("message") || "").trim().slice(0, 1500);
+  const consent = form.get("consent_to_display") === "true";
   const fileEntry = form.get("file");
   const file = fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
 
