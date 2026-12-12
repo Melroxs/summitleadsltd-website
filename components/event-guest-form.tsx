@@ -5,128 +5,138 @@ import { useEffect, useState, type FormEvent } from "react";
 
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-type ContributorProfile = { token: string; firstName: string; lastName: string; albumTitle: string; albumId?: string };
-
-function makeBrowserToken() {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
+type Album = { id: string; album_title: string; first_name?: string | null; last_name?: string | null };
 
 export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boolean }) {
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
-  const [profile, setProfile] = useState<ContributorProfile | null>(null);
+  const [albums, setAlbums] = useState<Album[]>([]);
+  const [selectedAlbumId, setSelectedAlbumId] = useState("");
+  const [mode, setMode] = useState<"select" | "create">("select");
+  const [albumTitle, setAlbumTitle] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [albumTitle, setAlbumTitle] = useState("");
-  const [editingIdentity, setEditingIdentity] = useState(true);
-  const [identityLoaded, setIdentityLoaded] = useState(false);
 
-  useEffect(() => {
+  async function loadAlbums() {
+    if (!apiUrl || !publicKey) { setLoading(false); return; }
     try {
-      const saved = localStorage.getItem(`event-book-contributor:${slug}`);
-      if (saved) {
-        const parsed = JSON.parse(saved) as ContributorProfile;
-        if (/^[a-f0-9]{64}$/.test(parsed.token) && parsed.firstName && parsed.lastName && parsed.albumTitle) {
-          setProfile(parsed);
-          setFirstName(parsed.firstName);
-          setLastName(parsed.lastName);
-          setAlbumTitle(parsed.albumTitle);
-          setEditingIdentity(false);
-        }
-      }
-    } catch {
-      // A corrupt or unavailable local profile simply starts a new contributor album.
+      const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
+        headers: { apikey: publicKey }, cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Albums could not be loaded.");
+      const available = (result.selectable_albums || []) as Album[];
+      setAlbums(available);
+      let savedId = "";
+      try { savedId = localStorage.getItem(`event-book-album-choice:${slug}`) || ""; } catch { /* optional */ }
+      setSelectedAlbumId(available.some(album => album.id === savedId) ? savedId : available[0]?.id || "");
+    } catch (error) {
+      setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Albums could not be loaded." });
+    } finally { setLoading(false); }
+  }
+
+  useEffect(() => { void loadAlbums(); }, [slug]);
+
+  async function createAlbum() {
+    if (!apiUrl || !publicKey || !albumTitle.trim()) {
+      setFeedback({ kind: "error", text: "Please enter a title for your new album." }); return;
     }
-    setIdentityLoaded(true);
-  }, [slug]);
+    setBusy(true); setFeedback(null);
+    try {
+      const data = new FormData();
+      data.set("action", "create_album");
+      data.set("album_title", albumTitle.trim());
+      data.set("first_name", firstName.trim());
+      data.set("last_name", lastName.trim());
+      const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
+        method: "POST", headers: { apikey: publicKey }, body: data,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The album could not be created.");
+      const created = result.album as Album;
+      setAlbums(current => [created, ...current]);
+      setSelectedAlbumId(created.id);
+      setMode("select");
+      setAlbumTitle("");
+      try { localStorage.setItem(`event-book-album-choice:${slug}`, created.id); } catch { /* optional */ }
+      setFeedback({ kind: "success", text: "Album created. Your family and friends can now add to this same album from their own devices." });
+    } catch (error) {
+      setFeedback({ kind: "error", text: error instanceof Error ? error.message : "The album could not be created." });
+    } finally { setBusy(false); }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!apiUrl || !publicKey) {
-      setFeedback({ kind: "error", text: "The contribution form is temporarily unavailable. Please let the event organiser know." });
-      return;
+      setFeedback({ kind: "error", text: "The contribution form is temporarily unavailable. Please let the event organiser know." }); return;
     }
-    if (!firstName.trim() || !lastName.trim() || !albumTitle.trim()) {
-      setFeedback({ kind: "error", text: "Please add your first name, surname and a title for your album." });
-      return;
+    if (!selectedAlbumId) {
+      setFeedback({ kind: "error", text: "Please select an existing album or create a new one." }); return;
     }
-
+    if (!firstName.trim() || !lastName.trim()) {
+      setFeedback({ kind: "error", text: "Please enter your first name and surname." }); return;
+    }
     const form = event.currentTarget;
     const data = new FormData(form);
-    const token = profile?.token || makeBrowserToken();
-    data.set("contributor_token", token);
+    data.set("action", "contribute");
+    data.set("album_id", selectedAlbumId);
     data.set("first_name", firstName.trim());
     data.set("last_name", lastName.trim());
-    data.set("album_title", albumTitle.trim());
-
-    setBusy(true);
-    setFeedback(null);
+    setBusy(true); setFeedback(null);
     try {
       const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
-        method: "POST",
-        headers: { apikey: publicKey },
-        body: data,
+        method: "POST", headers: { apikey: publicKey }, body: data,
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Your contribution could not be sent. Please try again.");
-
-      const nextProfile = { token, firstName: firstName.trim(), lastName: lastName.trim(), albumTitle: albumTitle.trim(), albumId: result.album_id as string | undefined };
-      try {
-        localStorage.setItem(`event-book-contributor:${slug}`, JSON.stringify(nextProfile));
-      } catch {
-        // The contribution is safely stored server-side; this browser may simply not retain the shortcut.
-      }
-      setProfile(nextProfile);
-      setEditingIdentity(false);
+      try { localStorage.setItem(`event-book-album-choice:${slug}`, selectedAlbumId); } catch { /* optional */ }
       form.reset();
-      setFeedback({ kind: "success", text: result.message || "Your contribution has been added to your personal album and sent for review." });
+      setFeedback({ kind: "success", text: result.message || "Your contribution has been added and sent to the organiser for review." });
     } catch (error) {
       setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Something went wrong. Please try again." });
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   if (!enabled) return <div className="guest-closed">Guest contributions for this event are currently closed.</div>;
 
   return (
     <form className="guest-form" onSubmit={submit}>
-      {!identityLoaded ? <div className="guest-profile-loading">Preparing your personal contribution album…</div> : null}
-      {identityLoaded && profile && !editingIdentity ? (
-        <div className="guest-saved-profile">
-          <div><span>YOUR CONTRIBUTION ALBUM</span><strong>{profile.albumTitle}</strong><small>{profile.firstName} {profile.lastName}</small>
-            {profile.albumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${profile.albumId}`}>VIEW MY ALBUM ↗</Link> : null}
-          </div>
-          <button type="button" onClick={() => setEditingIdentity(true)}>EDIT DETAILS</button>
+      <fieldset className="guest-identity-fields">
+        <legend>Choose where your memories belong</legend>
+        <p>Join an existing album or create a shared one for your household or group. Everyone can contribute to the same album from their own phone or computer.</p>
+        <div className="guest-album-mode">
+          <button type="button" className={mode === "select" ? "is-active" : ""} onClick={() => setMode("select")}>SELECT AN ALBUM</button>
+          <button type="button" className={mode === "create" ? "is-active" : ""} onClick={() => setMode("create")}>+ CREATE NEW ALBUM</button>
         </div>
-      ) : null}
-      {identityLoaded && editingIdentity ? (
-        <fieldset className="guest-identity-fields">
-          <legend>{profile ? "Update your album details" : "Create your personal album"}</legend>
-          <p>We’ll remember these details in this browser for this event, so your next uploads go into the same album.</p>
-          <label><span>First name</span><input name="first_name" value={firstName} onChange={e => setFirstName(e.target.value)} maxLength={60} autoComplete="given-name" placeholder="Your first name" required /></label>
-          <label><span>Surname</span><input name="last_name" value={lastName} onChange={e => setLastName(e.target.value)} maxLength={60} autoComplete="family-name" placeholder="Your surname" required /></label>
-          <label><span>Album title</span><input name="album_title" value={albumTitle} onChange={e => setAlbumTitle(e.target.value)} maxLength={100} placeholder="e.g. Memories with the happy couple" required /></label>
-          {profile ? <button type="button" className="guest-cancel-edit" onClick={() => { setFirstName(profile.firstName); setLastName(profile.lastName); setAlbumTitle(profile.albumTitle); setEditingIdentity(false); }}>CANCEL CHANGES</button> : null}
-        </fieldset>
-      ) : null}
-      <label>
-        <span>Your message <small>optional if you upload a photo or video</small></span>
-        <textarea name="message" maxLength={1500} rows={4} placeholder="Share a wish, a favourite moment or a few words for the hosts…" />
-      </label>
-      <label className="guest-upload">
-        <span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB</small></span>
-        <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm" />
-      </label>
-      <label className="guest-consent">
-        <input name="consent_to_display" type="checkbox" value="true" required />
-        <span>I confirm that I have permission to share this content and agree that the event organiser may review it and display it in the event memory collection.</span>
-      </label>
-      <button className="guest-submit" type="submit" disabled={busy || !identityLoaded}>{busy ? "SENDING…" : profile && !editingIdentity ? "ADD TO MY ALBUM" : "CREATE ALBUM & SEND"} <span aria-hidden="true">↗</span></button>
+        {mode === "select" ? (
+          <label><span>Existing albums</span>
+            <select value={selectedAlbumId} onChange={event => {
+              const id = event.target.value; setSelectedAlbumId(id);
+              try { localStorage.setItem(`event-book-album-choice:${slug}`, id); } catch { /* optional */ }
+            }} disabled={loading || albums.length === 0}>
+              <option value="">{loading ? "Loading albums…" : albums.length ? "Choose an album" : "No albums yet — create the first one"}</option>
+              {albums.map(album => <option key={album.id} value={album.id}>{album.album_title}</option>)}
+            </select>
+          </label>
+        ) : (
+          <div className="guest-create-album">
+            <label><span>New album title</span><input value={albumTitle} onChange={event => setAlbumTitle(event.target.value)} maxLength={100} placeholder="e.g. The October Family" /></label>
+            <button type="button" className="guest-create-album-button" onClick={createAlbum} disabled={busy || !albumTitle.trim()}>{busy ? "CREATING…" : "CREATE ALBUM"}</button>
+          </div>
+        )}
+        <div className="guest-uploader-name">
+          <label><span>Your first name</span><input name="first_name" value={firstName} onChange={event => setFirstName(event.target.value)} maxLength={60} autoComplete="given-name" placeholder="Your first name" required /></label>
+          <label><span>Your surname</span><input name="last_name" value={lastName} onChange={event => setLastName(event.target.value)} maxLength={60} autoComplete="family-name" placeholder="Your surname" required /></label>
+        </div>
+        {selectedAlbumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${selectedAlbumId}`}>VIEW SELECTED ALBUM ↗</Link> : null}
+      </fieldset>
+      <label><span>Your message <small>optional if you upload a photo or video</small></span><textarea name="message" maxLength={1500} rows={4} placeholder="Share a wish, a favourite moment or a few words for the hosts…" /></label>
+      <label className="guest-upload"><span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB</small></span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm" /></label>
+      <label className="guest-consent"><input name="consent_to_display" type="checkbox" value="true" required /><span>I confirm that I have permission to share this content and agree that the event organiser may review it and display it in the event memory collection.</span></label>
+      <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? "SENDING…" : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
       {feedback ? <p className={`guest-feedback guest-feedback--${feedback.kind}`} role="status" aria-live="polite">{feedback.text}</p> : null}
-      <p className="guest-note">Your album is remembered on this browser for this event. Your uploads stay private until the event organiser approves them. See our <Link href="/privacy">Privacy Policy</Link> for more information.</p>
+      <p className="guest-note">Albums are shared collections: family members and friends can contribute from different devices. Contributions stay private until the event organiser approves them. See our <Link href="/privacy">Privacy Policy</Link> for more information.</p>
     </form>
   );
 }
