@@ -30,6 +30,7 @@ export function EventBookDashboard() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [selected, setSelected] = useState<EventItem | null>(null);
   const [memories, setMemories] = useState<MemoryItem[]>([]);
+  const [hasMoreMemories, setHasMoreMemories] = useState(false);
   const [albums, setAlbums] = useState<AlbumItem[]>([]);
   const [albumAssignments, setAlbumAssignments] = useState<Record<string, string>>({});
   const [newAlbumTitle, setNewAlbumTitle] = useState("");
@@ -85,6 +86,7 @@ export function EventBookDashboard() {
         setEvents([]);
         setSelected(null);
         setMemories([]);
+        setHasMoreMemories(false);
       }
     });
     return () => { active = false; subscription.unsubscribe(); };
@@ -133,13 +135,30 @@ export function EventBookDashboard() {
   async function review(item: EventItem) {
     setSelected(item); setMemories([]); setBusy(true); setError("");
     try {
-      const result = await api(`?action=memories&event_id=${encodeURIComponent(item.id)}&status=all`);
+      const result = await api(`?action=memories&event_id=${encodeURIComponent(item.id)}&status=all&offset=0`);
       const loaded = (result.memories || []) as MemoryItem[];
       const loadedAlbums = (result.albums || []) as AlbumItem[];
       setMemories(loaded);
+      setHasMoreMemories(Boolean(result.has_more));
       setAlbums(loadedAlbums);
       setAlbumAssignments(Object.fromEntries(loaded.map(memory => [memory.id, memory.contributor_album_id || loadedAlbums[0]?.id || ""])));
     } catch (err) { setError(err instanceof Error ? err.message : "Could not load submissions."); }
+    finally { setBusy(false); }
+  }
+
+  async function loadMoreMemories() {
+    if (!selected || busy || !hasMoreMemories) return;
+    setBusy(true); setError("");
+    try {
+      const result = await api(`?action=memories&event_id=${encodeURIComponent(selected.id)}&status=all&offset=${memories.length}`);
+      const next = (result.memories || []) as MemoryItem[];
+      setMemories(current => [...current, ...next]);
+      setHasMoreMemories(Boolean(result.has_more));
+      setAlbumAssignments(current => ({
+        ...current,
+        ...Object.fromEntries(next.map(memory => [memory.id, memory.contributor_album_id || albums[0]?.id || ""])),
+      }));
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not load more submissions."); }
     finally { setBusy(false); }
   }
 
@@ -249,7 +268,7 @@ export function EventBookDashboard() {
           </div>
           {selected ? <section className="event-dashboard-panel event-review-panel">
             <div className="event-review-heading"><div><span className="event-dashboard-eyebrow">MODERATION & ALBUM MANAGEMENT</span><h2>{selected.event_name} <em>submissions.</em></h2></div><button type="button" onClick={() => {setSelected(null);setMemories([]);}}>CLOSE ×</button></div>
-            {busy && !memories.length ? <p>Loading…</p> : memories.length ? <div className="event-review-grid">{memories.map(memory => <article className={`event-review-card${memory.moderation_status === "rejected" ? " is-rejected" : ""}`} key={memory.id}>
+            {busy && !memories.length ? <p>Loading…</p> : memories.length ? <><div className="event-review-grid">{memories.map(memory => <article className={`event-review-card${memory.moderation_status === "rejected" ? " is-rejected" : ""}`} key={memory.id}>
               {memory.media_url && memory.media_kind === "photo" ? <img src={memory.media_url} alt="Guest submission" /> : null}
               {memory.media_url && memory.media_kind === "video" ? <video src={memory.media_url} controls playsInline /> : null}
               {memory.message ? <p>{memory.message}</p> : null}<small>FROM {memory.contributor_name || "A GUEST"}</small><small>STATUS · {memory.moderation_status.toUpperCase()}</small>
@@ -262,7 +281,7 @@ export function EventBookDashboard() {
               {creatingAlbumFor === memory.id ? <div className="moderator-create-album"><input value={newAlbumTitle} onChange={event => setNewAlbumTitle(event.target.value)} maxLength={100} placeholder="New album title" /><button type="button" disabled={busy || !newAlbumTitle.trim()} onClick={() => void createModeratorAlbum(memory)}>CREATE</button></div> : <button type="button" className="moderator-new-album" disabled={busy} onClick={() => {setCreatingAlbumFor(memory.id);setNewAlbumTitle("");}}>+ CREATE NEW ALBUM</button>}
               <div>{memory.moderation_status === "pending" ? <><button type="button" disabled={busy || !albumAssignments[memory.id]} onClick={() => void moderate(memory,"approved")}>APPROVE & FILE</button><button type="button" disabled={busy || !albumAssignments[memory.id]} onClick={() => void moderate(memory,"rejected")}>REJECT</button></> : memory.moderation_status === "rejected" ? <button type="button" disabled={busy} onClick={() => void restoreMemory(memory)}>RESTORE FOR REVIEW</button> : <button type="button" disabled={busy || !albumAssignments[memory.id] || albumAssignments[memory.id] === memory.contributor_album_id} onClick={() => void moveMemory(memory)}>MOVE TO SELECTED ALBUM</button>}</div>
               {memory.media_url ? <a className="moderator-download" href={memory.media_url} target="_blank" rel="noopener noreferrer" download>DOWNLOAD MEDIA ↗</a> : null}
-            </article>)}</div> : <div className="event-dashboard-empty">No pending submissions. You are all caught up.</div>}
+            </article>)}</div>{hasMoreMemories ? <div className="event-review-load-more"><button type="button" disabled={busy} onClick={() => void loadMoreMemories()}>{busy ? "LOADING…" : `LOAD MORE · ${memories.length} SHOWN`}</button></div> : null}</> : <div className="event-dashboard-empty">No pending submissions. You are all caught up.</div>}
           </section> : null}
         </> : null}
       </div>
