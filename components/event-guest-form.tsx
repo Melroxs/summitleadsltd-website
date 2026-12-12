@@ -73,7 +73,11 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       if (!response.ok) throw new Error(result.error || "Your contribution could not be sent. Please try again.");
 
       const nextProfile = { token, firstName: firstName.trim(), lastName: lastName.trim(), albumTitle: albumTitle.trim() };
-      localStorage.setItem(`event-book-contributor:${slug}`, JSON.stringify(nextProfile));
+      try {
+        localStorage.setItem(`event-book-contributor:${slug}`, JSON.stringify(nextProfile));
+      } catch {
+        // The contribution is safely stored server-side; this browser may simply not retain the shortcut.
+      }
       setProfile(nextProfile);
       setEditingIdentity(false);
       form.reset();
