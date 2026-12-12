@@ -18,7 +18,6 @@ type MemoryItem = {
   media_url: string | null; moderation_status: "pending" | "approved";
 };
 type AlbumItem = { id: string; album_title: string; first_name: string; last_name: string };
-};
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
