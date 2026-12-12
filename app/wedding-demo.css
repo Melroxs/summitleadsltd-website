@@ -73,3 +73,6 @@
 .contributor-album-hero>span:last-child{font:10px monospace;letter-spacing:.12em;color:var(--eb-muted)}
 @media(max-width:850px){.contributor-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.contributor-album-grid{grid-template-columns:1fr}.contributor-album-cover{height:230px}.guest-saved-profile{align-items:flex-start;flex-direction:column}.contributor-album-hero{padding:70px 6vw 55px}}
+
+.guest-view-album{display:inline-block;margin-top:8px;color:var(--eb-gold);font:9px monospace;letter-spacing:.1em;text-decoration:none}
+.guest-view-album:hover{text-decoration:underline}
