@@ -69,7 +69,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
         <div className="event-section-heading"><span className="event-eyebrow">YOUR MOMENT BELONGS HERE</span><h2>Add to the <em>story.</em></h2><p>Share a photo, a video or a message. Your contribution will be reviewed by the event organiser before it appears in the collection.</p></div>
         <EventGuestForm slug={event.slug} enabled={event.guest_upload_enabled} />
       </section>
-      <section className="event-gallery-section">
+      <section className="event-gallery-section"><div className="event-memory-actions"><a href={"/e/"+event.slug+"/slideshow"}>OPEN VENUE SLIDESHOW ↗</a><a href={"/e/"+event.slug+"/book"}>VIEW / PRINT DIGITAL BOOK ↗</a></div>
         <div className="event-section-heading"><span className="event-eyebrow">THE MEMORY COLLECTION</span><h2>Moments <em>together.</em></h2><p>Only memories approved by the organiser are shown here.</p></div>
         {data.memories.length ? <div className="event-memory-grid">
           {data.memories.map((memory) => <article className="event-memory-card" key={memory.id}>
