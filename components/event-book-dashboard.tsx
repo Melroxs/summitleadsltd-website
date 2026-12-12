@@ -13,7 +13,7 @@ type EventItem = {
 };
 type MemoryItem = {
   id: string; contributor_name: string | null; album_title: string | null; contributor_album_id: string | null; message: string | null; media_kind: string;
-  media_url: string | null; moderation_status: "pending" | "approved";
+  media_url: string | null; moderation_status: "pending" | "approved" | "rejected";
 };
 type AlbumItem = { id: string; album_title: string; first_name: string; last_name: string };
 
@@ -176,10 +176,23 @@ export function EventBookDashboard() {
     setBusy(true); setError("");
     try {
       await api("", { action: "moderate", memory_id: memory.id, moderation_status: status, album_id: albumId });
-      setMemories(current => current.filter(item => item.id !== memory.id));
+      setMemories(current => current.map(item => item.id === memory.id ? { ...item, moderation_status: status } : item));
       await refreshEvents();
-      setNotice(status === "approved" ? "Approved and filed in the selected album." : "Submission rejected and its uploaded file removed.");
+      setNotice(status === "approved" ? "Approved and filed in the selected album." : "Submission rejected. The file is kept, so you can restore it if this was a mistake.");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not update submission."); }
+    finally { setBusy(false); }
+  }
+
+  async function restoreMemory(memory: MemoryItem) {
+    const albumId = albumAssignments[memory.id] || memory.contributor_album_id;
+    if (!albumId) { setError("Choose an album before restoring this contribution."); return; }
+    setBusy(true); setError("");
+    try {
+      await api("", { action: "restore", memory_id: memory.id, album_id: albumId });
+      setMemories(current => current.map(item => item.id === memory.id ? { ...item, moderation_status: "pending" } : item));
+      await refreshEvents();
+      setNotice("Submission restored and back in the review queue.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not restore submission."); }
     finally { setBusy(false); }
   }
 
@@ -234,7 +247,7 @@ export function EventBookDashboard() {
           </div>
           {selected ? <section className="event-dashboard-panel event-review-panel">
             <div className="event-review-heading"><div><span className="event-dashboard-eyebrow">MODERATION & ALBUM MANAGEMENT</span><h2>{selected.event_name} <em>submissions.</em></h2></div><button type="button" onClick={() => {setSelected(null);setMemories([]);}}>CLOSE ×</button></div>
-            {busy && !memories.length ? <p>Loading…</p> : memories.length ? <div className="event-review-grid">{memories.map(memory => <article className="event-review-card" key={memory.id}>
+            {busy && !memories.length ? <p>Loading…</p> : memories.length ? <div className="event-review-grid">{memories.map(memory => <article className={`event-review-card${memory.moderation_status === "rejected" ? " is-rejected" : ""}`} key={memory.id}>
               {memory.media_url && memory.media_kind === "photo" ? <img src={memory.media_url} alt="Guest submission" /> : null}
               {memory.media_url && memory.media_kind === "video" ? <video src={memory.media_url} controls playsInline /> : null}
               {memory.message ? <p>{memory.message}</p> : null}<small>FROM {memory.contributor_name || "A GUEST"}</small><small>STATUS · {memory.moderation_status.toUpperCase()}</small>
@@ -245,7 +258,7 @@ export function EventBookDashboard() {
                 </select>
               </label>
               {creatingAlbumFor === memory.id ? <div className="moderator-create-album"><input value={newAlbumTitle} onChange={event => setNewAlbumTitle(event.target.value)} maxLength={100} placeholder="New album title" /><button type="button" disabled={busy || !newAlbumTitle.trim()} onClick={() => void createModeratorAlbum(memory)}>CREATE</button></div> : <button type="button" className="moderator-new-album" disabled={busy} onClick={() => {setCreatingAlbumFor(memory.id);setNewAlbumTitle("");}}>+ CREATE NEW ALBUM</button>}
-              <div>{memory.moderation_status === "pending" ? <><button type="button" disabled={busy || !albumAssignments[memory.id]} onClick={() => void moderate(memory,"approved")}>APPROVE & FILE</button><button type="button" disabled={busy || !albumAssignments[memory.id]} onClick={() => void moderate(memory,"rejected")}>REJECT</button></> : <button type="button" disabled={busy || !albumAssignments[memory.id] || albumAssignments[memory.id] === memory.contributor_album_id} onClick={() => void moveMemory(memory)}>MOVE TO SELECTED ALBUM</button>}</div>
+              <div>{memory.moderation_status === "pending" ? <><button type="button" disabled={busy || !albumAssignments[memory.id]} onClick={() => void moderate(memory,"approved")}>APPROVE & FILE</button><button type="button" disabled={busy || !albumAssignments[memory.id]} onClick={() => void moderate(memory,"rejected")}>REJECT</button></> : memory.moderation_status === "rejected" ? <button type="button" disabled={busy} onClick={() => void restoreMemory(memory)}>RESTORE FOR REVIEW</button> : <button type="button" disabled={busy || !albumAssignments[memory.id] || albumAssignments[memory.id] === memory.contributor_album_id} onClick={() => void moveMemory(memory)}>MOVE TO SELECTED ALBUM</button>}</div>
               {memory.media_url ? <a className="moderator-download" href={memory.media_url} target="_blank" rel="noopener noreferrer" download>DOWNLOAD MEDIA ↗</a> : null}
             </article>)}</div> : <div className="event-dashboard-empty">No pending submissions. You are all caught up.</div>}
           </section> : null}
