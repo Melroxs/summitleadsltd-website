@@ -9,7 +9,7 @@ export default async function DigitalBookPage({params}:{params:Promise<{slug:str
  const data=await response.json() as {event:{event_name:string;event_date:string|null;venue:string|null;welcome_message:string|null;cover_url:string|null;theme_config:{palette?:{background?:string;text?:string;accent?:string}}};memories:Memory[]};
  const palette=data.event.theme_config?.palette||{};
  return <main className="digital-book" style={{background:palette.background||"#faf7f1",color:palette.text||"#282523"} as React.CSSProperties}>
- <nav className="book-toolbar"><a href={"/e/"+slug}>← EVENT GALLERY</a><button className="print-button" type="button" onClick={()=>{}}>PRINT / SAVE AS PDF</button></nav>
+ <nav className="book-toolbar"><a href={"/e/"+slug}>← EVENT GALLERY</a><button className="print-button" type="button" onClick={()=>window.print()}>PRINT / SAVE AS PDF</button></nav>
  <section className="book-cover">{data.event.cover_url?<img src={data.event.cover_url} alt="Event cover"/>:null}<span>THE EVENT BOOK</span><h1>{data.event.event_name}</h1><p>{[data.event.event_date,data.event.venue].filter(Boolean).join(" · ")}</p></section>
  {data.event.welcome_message?<section className="book-intro"><p>{data.event.welcome_message}</p></section>:null}
  <section className="book-memories">{data.memories.map((m,i)=><article className="book-memory" key={m.id}>{m.media_url&&m.media_kind==="photo"?<img src={m.media_url} alt="A shared event memory"/>:null}{m.message?<blockquote>{m.message}</blockquote>:null}{m.contributor_name?<small>SHARED BY {m.contributor_name}</small>:null}{m.media_kind==="video"?<p className="video-note">VIDEO MEMORY — OPEN THE LIVE GALLERY TO WATCH</p>:null}<span className="book-page-no">{String(i+1).padStart(2,"0")}</span></article>)}</section>
