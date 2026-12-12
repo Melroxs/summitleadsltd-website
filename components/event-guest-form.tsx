@@ -42,6 +42,9 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     if (!apiUrl || !publicKey || !albumTitle.trim()) {
       setFeedback({ kind: "error", text: "Please enter a title for your new album." }); return;
     }
+    if (!firstName.trim() || !lastName.trim()) {
+      setFeedback({ kind: "error", text: "Please enter your first name and surname before creating the album." }); return;
+    }
     setBusy(true); setFeedback(null);
     try {
       const data = new FormData();
