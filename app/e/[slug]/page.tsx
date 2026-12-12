@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { EventGuestForm } from "@/components/event-guest-form";
 import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
+import "./event-cover.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -39,6 +40,12 @@ type EventResponse = {
   albums: ContributorAlbum[];
 };
 
+// A cover URL can point at a photo or a video. Use the file extension to pick the right element.
+const VIDEO_URL = /\.(mp4|m4v|mov|webm|ogv)(?:[?#]|$)/i;
+function isVideoCover(url: string) {
+  return VIDEO_URL.test(url);
+}
+
 export default async function PublicEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -67,7 +74,11 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
     <main className="event-public-page" data-event-theme={theme.id} data-event-font={theme.fontStyle} style={eventThemeStyle(theme)}>
       <header className="event-public-top"><a href="https://summitleadsltd.com" aria-label="Summit Leads home">SUMMIT LEADS <span>·</span> THE EVENT BOOK</a><span>SHARED MEMORIES</span></header>
       <section className="event-public-hero">
-        {event.cover_url ? <div className="event-cover-image"><img src={event.cover_url} alt="" /></div> : null}
+        {event.cover_url ? <div className="event-cover-image">
+          {isVideoCover(event.cover_url)
+            ? <video src={event.cover_url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
+            : <img src={event.cover_url} alt="" />}
+        </div> : null}
         <div className="event-hero-content">
           <span className="event-eyebrow">{event.event_type.toUpperCase()} · A SHARED MEMORY COLLECTION</span>
           <h1>{event.event_name}</h1>
@@ -84,7 +95,11 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
         {data.albums?.length ? <div className="contributor-album-grid">
           {data.albums.map((album) => <a className="contributor-album-card" href={`/e/${event.slug}/album/${album.id}`} key={album.id}>
             <div className="contributor-album-cover">
-              {album.cover_url ? <img src={album.cover_url} alt="" loading="lazy" /> : <span>✦</span>}
+              {album.cover_url
+                ? (isVideoCover(album.cover_url)
+                  ? <video src={album.cover_url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
+                  : <img src={album.cover_url} alt="" loading="lazy" />)
+                : <span>✦</span>}
               <small>{album.item_count} {album.item_count === 1 ? "MEMORY" : "MEMORIES"}</small>
             </div>
             <div className="contributor-album-info"><span>{album.contributor_name}</span><h3>{album.album_title}</h3><small>OPEN CONTRIBUTION ALBUM ↗</small></div>
