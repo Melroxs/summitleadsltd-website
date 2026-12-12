@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { EventGuestForm } from "@/components/event-guest-form";
 import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
+import { getPublicEvent } from "@/lib/event-data";
 import "./event-cover.css";
 
 export const dynamic = "force-dynamic";
@@ -48,21 +49,8 @@ function isVideoCover(url: string) {
 
 export default async function PublicEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!apiUrl || !publicKey) return <main className="event-unavailable"><p>Event experience is temporarily unavailable.</p></main>;
-
-  let data: EventResponse;
-  try {
-    const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
-      headers: { apikey: publicKey },
-      cache: "no-store",
-    });
-    if (!response.ok) notFound();
-    data = await response.json() as EventResponse;
-  } catch {
-    notFound();
-  }
+  const data = await getPublicEvent<EventResponse>(slug);
+  if (!data) notFound();
 
   const event = data.event;
   const theme = getEventTheme(event.theme_config);
