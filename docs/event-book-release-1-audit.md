@@ -69,10 +69,12 @@ A durable history needs new columns (`rejected_reason`, `moderated_by`,
 `moderated_at`, `restored_at`) plus a policy to read them. That is a schema
 change and needs a decision. It is not required to undo a mistake.
 
-### F5 — The review query stops at 200 rows (reliability, high)
+### F5 — The review query must page through large events (reliability, high)
 
-`event-admin` loads `status=all&limit(200)`. With 800 submissions, older
-pending items become unreachable. Release 2 fixes this with filters and paging.
+The original `event-admin` query stopped at 200 rows, making older pending
+items unreachable for large events. The current PR replaces that hard cap with
+100-item pages and a moderator-side LOAD MORE control. Browser and live-function
+verification of multiple pages is still required before release.
 
 ### F6 — Videos have a size cap but no length cap (reliability, medium)
 
