@@ -96,7 +96,9 @@ export function EventBookDashboard() {
     setBusy(true); setError(""); setNotice("");
     const { error: authError } = await client.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/event-book/dashboard` },
+      // New accounts are created by Summit Leads only. A stranger who enters an
+      // unknown email gets the same "check your inbox" message but no link.
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/event-book/dashboard` },
     });
     setBusy(false);
     if (authError) setError(authError.message);
@@ -214,12 +216,12 @@ export function EventBookDashboard() {
         {!checking && !session ? <section className="event-dashboard-panel event-login-panel">
           <span className="event-dashboard-eyebrow">SECURE ORGANISER ACCESS</span>
           <h2>Sign in with your <em>email.</em></h2>
-          {sent ? <div className="event-login-sent"><h3>Check your inbox.</h3><p>A one-time sign-in link has been sent to <strong>{email}</strong>. Open it on this device to continue.</p><button type="button" onClick={() => setSent(false)}>USE A DIFFERENT EMAIL</button></div> :
+          {sent ? <div className="event-login-sent"><h3>Check your inbox.</h3><p>If <strong>{email}</strong> is a moderator account, a one-time sign-in link is on its way. Open it on this device to continue.</p><button type="button" onClick={() => setSent(false)}>USE A DIFFERENT EMAIL</button></div> :
             <form className="event-dashboard-form" onSubmit={signIn}>
               <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com" /></label>
               <button className="event-dashboard-button" type="submit" disabled={busy}>{busy ? "SENDING…" : "EMAIL ME A SIGN-IN LINK"} <span>↗</span></button>
             </form>}
-          <p className="event-dashboard-note">No password to remember. We send a secure one-time link to your email.</p>
+          <p className="event-dashboard-note">No password to remember. Access is limited to moderator emails that Summit Leads has set up.</p>
         </section> : null}
         {!checking && session ? <>
           <div className="event-dashboard-toolbar"><span>Signed in as <strong>{session.user.email}</strong></span><button type="button" onClick={() => client?.auth.signOut()}>SIGN OUT ↗</button></div>
@@ -242,7 +244,7 @@ export function EventBookDashboard() {
                   <button type="button" className="event-delete-button" disabled={busy} onClick={() => void deleteEvent(item)}>DELETE EVENT</button>
                   {item.status === "live" ? <button type="button" disabled={busy} onClick={() => void updateEvent(item,{guest_upload_enabled:!item.guest_upload_enabled})}>{item.guest_upload_enabled ? "PAUSE UPLOADS" : "OPEN UPLOADS"}</button> : null}
                 </div>
-              </article>)}</div> : <div className="event-dashboard-empty">Your events will appear here. Create your first collection to get started.</div>}
+              </article>)}</div> : <div className="event-dashboard-empty">No events are linked to this account yet. Contact Summit Leads to have your Event Book set up.</div>}
             </section>
           </div>
           {selected ? <section className="event-dashboard-panel event-review-panel">
