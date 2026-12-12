@@ -63,7 +63,7 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       setMode("select");
       setAlbumTitle("");
       try { localStorage.setItem(`event-book-album-choice:${slug}`, created.id); } catch { /* optional */ }
-      setFeedback({ kind: "success", text: "Album created. Your family and friends can now add to this same album from their own devices." });
+      setFeedback({ kind: "success", text: result.message || "Album created. Your family and friends can now add to this same album from their own devices." });
     } catch (error) {
       setFeedback({ kind: "error", text: error instanceof Error ? error.message : "The album could not be created." });
     } finally { setBusy(false); }
@@ -95,6 +95,8 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       if (!response.ok) throw new Error(result.error || "Your contribution could not be sent. Please try again.");
       try { localStorage.setItem(`event-book-album-choice:${slug}`, selectedAlbumId); } catch { /* optional */ }
       form.reset();
+      setFirstName("");
+      setLastName("");
       setFeedback({ kind: "success", text: result.message || "Your contribution has been added and sent to the organiser for review." });
     } catch (error) {
       setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Something went wrong. Please try again." });
