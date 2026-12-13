@@ -5,6 +5,7 @@ import { useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SectionKicker } from "@/components/section-kicker";
+import { RevealOnView } from "@/components/reveal-on-view";
 
 const packages = [
   { name: "Essential Memories", price: "R1,250", note: "For intimate celebrations", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery setup"] },
@@ -96,7 +97,8 @@ export default function EventExperiencesPage() {
         </section>
 
         <section className="section event-book-demo">
-          <div className="section-inner event-book-demo-inner"><div><SectionKicker>SEE THE CONCEPT</SectionKicker><h2>Step inside a<br /><em>wedding experience.</em></h2><p>Explore the sample wedding experience and see how an event can be presented as a personalised digital destination.</p></div><a className="button button--primary" href="https://event-book-wedding-demo.vercel.app/" target="_blank" rel="noopener noreferrer">VIEW WEDDING DEMO ↗</a></div>
+          <div className="section-inner event-book-demo-inner"><div><SectionKicker>THREE LUXURY DIRECTIONS</SectionKicker><h2>Each celebration<br /><em>has its own feeling.</em></h2><p>Explore three distinct illustrative wedding concepts. Each shows how a commissioned Event Book can be shaped around the character of a celebration.</p></div><a className="button button--primary" href="https://event-book-wedding-demo.vercel.app/" target="_blank" rel="noopener noreferrer">VIEW WEDDING DEMO ↗</a></div>
+          <RevealOnView className="section-inner"><div className="event-book-concept-links" aria-label="Wedding design concepts"><Link href="/services/event-experiences/concepts/editorial-estate"><span>01 / IVORY · CHAMPAGNE · OLIVE</span><strong>Editorial Estate</strong><small>Fine-art, intimate and enduring ↗</small></Link><Link href="/services/event-experiences/concepts/modern-atelier"><span>02 / STONE · ESPRESSO · BRONZE</span><strong>Modern Atelier</strong><small>Architectural, considered and contemporary ↗</small></Link><Link href="/services/event-experiences/concepts/grand-celebration"><span>03 / MIDNIGHT · BURGUNDY · CHAMPAGNE</span><strong>Grand Celebration</strong><small>Formal, cinematic and celebratory ↗</small></Link></div></RevealOnView>
         </section>
 
         <section className="section event-book-quote">

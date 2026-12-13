@@ -48,6 +48,21 @@ export const EVENT_THEMES: EventTheme[] = [
     mood: "Executive, composed and contemporary", fontStyle: "modern", backgroundStyle: "corporate",
     palette: { background: "#111820", surface: "#1b2732", text: "#f1f4f6", muted: "#a4b0bb", accent: "#78a9b3", accentSoft: "#c8e0e2" },
   },
+  {
+    id: "editorial-estate", name: "Editorial Estate", description: "A bespoke European estate editorial direction.",
+    mood: "Fine-art, intimate and enduring", fontStyle: "editorial", backgroundStyle: "ivory",
+    palette: { background: "#f3efe5", surface: "#fbf9f3", text: "#312f27", muted: "#777365", accent: "#85815f", accentSoft: "#d9d2bd" },
+  },
+  {
+    id: "modern-atelier", name: "Modern Atelier", description: "A warm, architectural Mediterranean direction.",
+    mood: "Architectural, considered and contemporary", fontStyle: "modern", backgroundStyle: "minimal",
+    palette: { background: "#e8e4dc", surface: "#f3f0e9", text: "#29251f", muted: "#756e63", accent: "#88694c", accentSoft: "#cfc1ab" },
+  },
+  {
+    id: "grand-celebration", name: "Grand Celebration", description: "A cinematic black-tie celebration direction.",
+    mood: "Formal, cinematic and celebratory", fontStyle: "editorial", backgroundStyle: "midnight",
+    palette: { background: "#151113", surface: "#211a1c", text: "#f3ede4", muted: "#b8aaa2", accent: "#c6a16e", accentSoft: "#81505b" },
+  },
 ];
 
 export const DEFAULT_EVENT_THEME = EVENT_THEMES[0];

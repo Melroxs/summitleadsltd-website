@@ -1,0 +1,41 @@
+# Event Book architecture and design
+
+## Product and route ownership
+
+This Next.js 15 App Router repository contains Summit Leads’ existing commercial site and a bespoke Event Book service. `/services/event-experiences` is the product and enquiry page. The existing `/` route and root metadata are left unchanged because the root currently belongs to a separate wedding demonstration; the Event Book concept selector is nested in the product page instead.
+
+Three fictional, read-only concept previews are served at `/services/event-experiences/concepts/[concept]`. They show the design directions using explicitly illustrative Amelia & James copy and reference photography. Their guest-upload affordances lead to an enquiry rather than pretending a mock contribution was stored.
+
+Commissioned event pages continue to use `/e/[slug]`. `theme_config.id` maps to one of the three Summit Leads-provisioned design directions; the map is application-owned and no selector is exposed to customers. Existing/unknown legacy theme values continue through the current public-event renderer. Every design branch uses `getPublicEvent` from `lib/event-data.ts`, the existing `EventGuestForm`, and the existing album, slideshow, and print-book paths.
+
+## Data and security boundaries
+
+- `event-guest` remains the public API for reading live event details, approved/consented memories, and signed media URLs, and for guest album creation and contributions.
+- `event-admin` remains the only moderator action API. The dashboard uses the moderator bearer token, and the function scopes events to the authenticated `owner_id`.
+- Summit Leads provisions event records and moderator accounts. There is no customer-facing event builder or design selector.
+- This implementation requires no schema, RLS, storage-bucket, or Edge Function change. Local schema/deployment state is not verified because no Supabase connector is enabled; do not infer live state from the dated audit.
+- The existing moderation controls, approval gate, upload validation, pagination, undo, and signed-URL behavior are not reimplemented in the concept preview.
+
+## Shared application components
+
+- `app/services/event-experiences/page.tsx`: commercial content, indicative packages, contact pathways, and three concept links.
+- `lib/event-book-concepts.ts`: immutable design definitions and fictional preview content; it does not create event records or persist guest data.
+- `app/services/event-experiences/concepts/[concept]/page.tsx`: direct concept demonstration routes.
+- `app/e/[slug]/page.tsx`: fetches event data and dispatches to a bespoke design only when a recognised provisioned concept ID is present; otherwise preserves the existing generic design.
+- `components/event-experience-public.tsx`: three tailored presentations of the same live event data and guest form.
+- `/e/[slug]/album/[albumId]`, `/e/[slug]/slideshow`, and `/e/[slug]/book`: existing public-display routes.
+- `/event-book/dashboard`: existing moderator-only login, event list, review, album management, and download workflow.
+
+## Design direction
+
+The product page remains Summit Leads’ dark editorial brand, with its existing commercial information intact. The three wedding directions keep distinct composition and tone:
+
+1. **Editorial Estate** — fine-art European château editorial; ivory and champagne with olive detailing, Cormorant Garamond and DM Sans, invitation-like rules, spacious copy, and a gallery-led rhythm.
+2. **Modern Atelier** — contemporary Mediterranean architecture; warm stone, espresso, and bronze, Bodoni Moda and Manrope, asymmetric framing, a strong architectural image/copy split, and precise negative space.
+3. **Grand Celebration** — cinematic black-tie romance; midnight, burgundy, champagne, Cormorant Garamond and DM Sans, full-bleed imagery, formal event details, and a darker memory-room treatment.
+
+The fictional preview includes an explicit demonstration notice. Live event pages use actual event names, dates, venue, welcome copy, approved memories, and album metadata; no story or submission is fabricated for a live event.
+
+## Motion, accessibility, and assets
+
+Section reveals and button responses are brief and restrained; reduced-motion mode removes non-essential movement. Native links/forms, visible focus, keyboard-operable gallery controls, descriptive image alternatives, responsive columns, and mobile-safe controls are required. Photography uses the Unsplash URLs supplied by the design-reference archive; no unprovided wedding client imagery is implied.

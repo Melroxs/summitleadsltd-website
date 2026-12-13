@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import { EventGuestForm } from "@/components/event-guest-form";
 import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
 import { getPublicEvent } from "@/lib/event-data";
+import { getEventBookConceptFromTheme } from "@/lib/event-book-concepts";
+import { EventExperiencePublic } from "@/components/event-experience-public";
 import "./event-cover.css";
+import "./event-concepts.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -54,6 +57,10 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
 
   const event = data.event;
   const theme = getEventTheme(event.theme_config);
+  const concept = getEventBookConceptFromTheme(theme);
+  if (concept) {
+    return <EventExperiencePublic data={{ event, memories: data.memories, albums: data.albums || [] }} concept={concept} />;
+  }
   const dateLabel = event.event_date
     ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${event.event_date}T12:00:00Z`))
     : null;
