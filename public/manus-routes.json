@@ -5,6 +5,7 @@
     { "path": "/services/web-development", "title": "Website & Application Development" },
     { "path": "/services/ai-automation", "title": "AI Automation & Business Systems" },
     { "path": "/services/event-experiences", "title": "Event Book" },
+    { "path": "/services/event-experiences/concepts", "title": "Event Book — Wedding Concepts" },
     { "path": "/services/event-experiences/concepts/editorial-estate", "title": "Editorial Estate — Wedding Concept Preview" },
     { "path": "/services/event-experiences/concepts/modern-atelier", "title": "Modern Atelier — Wedding Concept Preview" },
     { "path": "/services/event-experiences/concepts/grand-celebration", "title": "Grand Celebration — Wedding Concept Preview" },

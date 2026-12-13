@@ -2,9 +2,9 @@
 
 ## Product and route ownership
 
-This Next.js 15 App Router repository contains Summit Leads’ existing commercial site and a bespoke Event Book service. `/services/event-experiences` is the product and enquiry page. The existing `/` route and root metadata are left unchanged because the root currently belongs to a separate wedding demonstration; the Event Book concept selector is nested in the product page instead.
+This Next.js 15 App Router repository contains Summit Leads’ existing commercial site and a bespoke Event Book service. `/services/event-experiences` is the product and enquiry page, with one CTA to the concepts archive at `/services/event-experiences/concepts`. The existing `/` route and root metadata are left unchanged because the root currently belongs to a separate wedding demonstration.
 
-Three fictional, read-only concept previews are served at `/services/event-experiences/concepts/[concept]`. They show the design directions using explicitly illustrative Amelia & James copy and reference photography. Their guest-upload affordances lead to an enquiry rather than pretending a mock contribution was stored.
+The concepts archive presents the three original design directions and links to the fictional, read-only concept websites at `/services/event-experiences/concepts/[concept]`. They retain the original first-generation compositions and use explicitly illustrative Amelia & James copy and reference photography. Their guest-upload affordances lead to an enquiry rather than pretending a mock contribution was stored.
 
 Commissioned event pages continue to use `/e/[slug]`. `theme_config.id` maps to one of the three Summit Leads-provisioned design directions; the map is application-owned and no selector is exposed to customers. The public event, contributor album, slideshow, and printable book resolve the same ID through `getEventTheme`; the landing event page may use its bespoke composition, while secondary views reuse the registered palette and typography. Existing/unknown legacy values continue through the generic public-event renderer and the registry's established default. Public route data continues through `getPublicEvent` from `lib/event-data.ts`, including its existing album-scoped query.
 
@@ -18,9 +18,10 @@ Commissioned event pages continue to use `/e/[slug]`. `theme_config.id` maps to 
 
 ## Shared application components
 
-- `app/services/event-experiences/page.tsx`: commercial content, indicative packages, contact pathways, and three concept links.
+- `app/services/event-experiences/page.tsx`: commercial content, indicative packages, contact pathways, and one CTA to the wedding concepts archive.
+- `app/services/event-experiences/concepts/page.tsx`: concept archive with links to the three individual design websites.
 - `lib/event-book-concepts.ts`: immutable design definitions and fictional preview content; it does not create event records or persist guest data.
-- `app/services/event-experiences/concepts/[concept]/page.tsx`: direct concept demonstration routes.
+- `app/services/event-experiences/concepts/[concept]/page.tsx`: three individual concept demonstration routes.
 - `app/e/[slug]/page.tsx`: fetches event data and dispatches to a bespoke design only when a recognised provisioned concept ID is present; otherwise preserves the existing generic design. Cover/album ambient video uses a reduced-motion-aware client component.
 - `components/event-experience-public.tsx`: three tailored presentations of the same live event data and guest form.
 - `/e/[slug]/album/[albumId]`, `/e/[slug]/slideshow`, and `/e/[slug]/book`: existing public-display routes using the same app-owned theme tokens without changing their URLs or public data contract.

@@ -4,7 +4,7 @@
 
 The Summit Leads Event Book remains a bespoke digital event experience, designed and provisioned by Summit Leads for each customer. The commercial landing page stays at `/services/event-experiences` and must retain the current package names, indicative starting prices, qualifications, inclusions/exclusions, contact routes, quick enquiry form, partner pathway, and organiser-portal link. The existing root page and root metadata are not part of this change.
 
-The product page will present three distinct wedding directions from the supplied concept archive: Editorial Estate, Modern Atelier, and Grand Celebration. Their read-only concept previews live beneath the Event Book product route and are clearly labelled as fictional design demonstrations. They are not completed client work and do not simulate a persistent guest upload or moderator decision.
+The product page has one call to action leading to `/services/event-experiences/concepts`. That archive presents three distinct wedding directions from the supplied concept archive: Editorial Estate, Modern Atelier, and Grand Celebration. Each opens its own read-only concept website beneath the Event Book route and is clearly labelled as a fictional design demonstration. The concept sites preserve their original first-generation design. They are not completed client work and do not simulate a persistent guest upload or moderator decision.
 
 ## Real event guest experience
 

@@ -13,10 +13,37 @@ test.describe("Event Book product and illustrative concepts (local-only)", () =>
       await expect(page.getByText(price, { exact: true })).toBeVisible();
     }
     await expect(page.getByRole("link", { name: /ORGANISER LOGIN/ })).toHaveAttribute("href", "/event-book/dashboard");
+    await expect(page.getByRole("link", { name: /EXPLORE THE WEDDING CONCEPTS/ })).toHaveAttribute("href", "/services/event-experiences/concepts");
     for (const [id] of concepts) {
-      await expect(page.locator(`a[href="/services/event-experiences/concepts/${id}"]`)).toBeVisible();
+      await expect(page.locator(`a[href="/services/event-experiences/concepts/${id}"]`)).toHaveCount(0);
     }
-    await expect(page.getByRole("link", { name: /VIEW WEDDING DEMO/ })).toHaveAttribute("href", "https://event-book-wedding-demo.vercel.app/");
+    await expect(page.getByRole("heading", { name: /STEP INSIDE THE WEDDING EXPERIENCE/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /VIEW WEDDING DEMO/i })).toHaveCount(0);
+  });
+
+  test("single product CTA opens the archive of all three original concept websites", async ({ page }) => {
+    await page.goto("/services/event-experiences");
+    await page.getByRole("link", { name: /EXPLORE THE WEDDING CONCEPTS/ }).click();
+    await expect(page).toHaveURL(/\/services\/event-experiences\/concepts$/);
+    for (const [id, title] of concepts) {
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+      const conceptLinks = page.locator(`a[href="/services/event-experiences/concepts/${id}"]`);
+      await expect(conceptLinks).toHaveCount(2);
+      await expect(conceptLinks.nth(0)).toBeVisible();
+      await expect(conceptLinks.nth(1)).toBeVisible();
+    }
+  });
+
+  test("concept archive stacks cleanly on a phone viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/services/event-experiences/concepts");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    expect(overflow, "the archive should fit a 390px viewport").toBe(false);
+    const columns = await page.locator(".concept-archive-card").first().evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(/\s+/).length);
+    expect(columns, "the archive cards should use one column on mobile").toBe(1);
+    for (const [, title] of concepts) {
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    }
   });
 
   for (const [id, title] of concepts) {

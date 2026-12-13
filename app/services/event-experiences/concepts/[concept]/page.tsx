@@ -39,13 +39,13 @@ export default async function EventBookConceptPage({ params }: PageProps) {
     </header>
 
     {concept.id === "grand-celebration" ? <section className="concept-hero concept-hero--grand">
-      <Image className="concept-hero-background" src={concept.hero} alt="Illustrative black-tie wedding reception" width={2200} height={1467} priority sizes="100vw" />
+      <Image className="concept-hero-background" src={concept.hero} alt="Illustrative black-tie wedding reception" width={2200} height={1467} unoptimized priority sizes="100vw" />
       <div className="concept-hero-shade" aria-hidden="true" />
       <div className="concept-hero-copy"><span className="concept-overline">{concept.label}</span><h1>Amelia <i>&</i><br />James</h1><p>{concept.welcome}</p><div className="concept-hero-details"><span>{concept.venue}</span><i />{concept.location}<i />{concept.date}</div><a className="concept-button" href="#albums">ENTER THE CELEBRATION <span>↓</span></a></div>
       <span className="concept-hero-side-label">A FICTIONAL DESIGN PREVIEW · SUMMIT LEADS</span>
     </section> : <section className={`concept-hero concept-hero--${concept.id}`}>
       <div className="concept-hero-copy"><span className="concept-overline">{concept.label}</span>{concept.id === "modern-atelier" ? <h1>Amelia <i>&</i><br />James</h1> : <h1>Amelia <i>&</i><br />James</h1>}<p>{concept.welcome}</p><div className="concept-hero-details"><span>{concept.venue}</span><i />{concept.location}<i />{concept.date}</div><a className="concept-button" href="#albums">DISCOVER THE DAY <span>↓</span></a></div>
-      <figure className="concept-hero-image"><Image src={concept.hero} alt="Illustrative wedding portrait for the concept preview" width={1600} height={1200} priority sizes="(max-width: 640px) 100vw, 60vw" /><figcaption>AMELIA &amp; JAMES · AN ILLUSTRATIVE SAMPLE</figcaption></figure>
+      <figure className="concept-hero-image"><Image src={concept.hero} alt="Illustrative wedding portrait for the concept preview" width={1600} height={1200} unoptimized priority sizes="(max-width: 640px) 100vw, 60vw" /><figcaption>AMELIA &amp; JAMES · AN ILLUSTRATIVE SAMPLE</figcaption></figure>
       <span className="concept-hero-index">01 / 03</span>
     </section>}
 
@@ -54,7 +54,7 @@ export default async function EventBookConceptPage({ params }: PageProps) {
     <section className={`concept-story concept-story--${concept.id}`} id="story">
       <div className="concept-story-heading"><span className="concept-overline">THE STORY / {concept.direction.toUpperCase()}</span><h2>{concept.id === "editorial-estate" ? <>A little more<br /><em>than chance.</em></> : concept.id === "modern-atelier" ? <>A meeting<br />of <em>horizons.</em></> : <>A story in<br /><em>the making.</em></>}</h2><p>{concept.welcome}</p></div>
       <div className="concept-story-copy">{concept.story.map((paragraph, index) => <p key={paragraph}><span>0{index + 1}</span>{paragraph}</p>)}</div>
-      <figure className="concept-story-image"><Image src={concept.storyImage} alt={`Wedding detail in the ${concept.title} concept`} width={1200} height={1400} loading="lazy" sizes="(max-width: 640px) 100vw, 30vw" /><figcaption>A day, remembered from every angle.</figcaption></figure>
+      <figure className="concept-story-image"><Image src={concept.storyImage} alt={`Wedding detail in the ${concept.title} concept`} width={1200} height={1400} unoptimized loading="lazy" sizes="(max-width: 640px) 100vw, 30vw" /><figcaption>A day, remembered from every angle.</figcaption></figure>
     </section>
 
     <section className={`concept-albums concept-albums--${concept.id}`} id="albums">
@@ -72,7 +72,7 @@ export default async function EventBookConceptPage({ params }: PageProps) {
     </section>
 
     <section className={`concept-closing concept-closing--${concept.id}`}>
-      <Image src={concept.hero} alt="" aria-hidden="true" width={2200} height={1467} loading="lazy" sizes="100vw" />
+      <Image src={concept.hero} alt="" aria-hidden="true" width={2200} height={1467} unoptimized loading="lazy" sizes="100vw" />
       <div><span className="concept-overline">A BESPOKE DIGITAL KEEPSAKE</span><h2>Keep the day<br /><em>with you.</em></h2><p>{concept.title} is one of three distinct design directions for a Summit Leads Event Book.</p><Link className="concept-button" href={enquire}>PLAN YOUR EVENT EXPERIENCE <span>↗</span></Link><Link className="concept-back-link" href="/services/event-experiences">BACK TO EVENT BOOK PACKAGES</Link></div>
     </section>
 
