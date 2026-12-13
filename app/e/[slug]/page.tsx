@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { EventGuestForm } from "@/components/event-guest-form";
-import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
+import { CommissionedEventExperience } from "@/components/commissioned-event-experience";
+import { getCommissionedEventDesignId, getEventTheme, eventThemeStyle } from "@/lib/event-themes";
 import { getPublicEvent } from "@/lib/event-data";
 import "./event-cover.css";
 
@@ -54,9 +55,20 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
 
   const event = data.event;
   const theme = getEventTheme(event.theme_config);
+  const designId = getCommissionedEventDesignId(event.theme_config);
   const dateLabel = event.event_date
     ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${event.event_date}T12:00:00Z`))
     : null;
+
+  if (designId) {
+    return <CommissionedEventExperience
+      event={event}
+      memories={data.memories || []}
+      albums={data.albums || []}
+      dateLabel={dateLabel}
+      designId={designId}
+    />;
+  }
 
   return (
     <main className="event-public-page" data-event-theme={theme.id} data-event-font={theme.fontStyle} style={eventThemeStyle(theme)}>
