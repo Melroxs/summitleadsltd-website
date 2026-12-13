@@ -18,6 +18,7 @@ const MEMORY_ID = "33333333-3333-4333-8333-333333333333";
 const REJECTED_MEMORY_ID = "44444444-4444-4444-8444-444444444444";
 const EVENT_SLUG = "mock-wedding";
 const FIXTURE_IMAGE = `http://${HOST}:${PORT}/storage/v1/object/sign/event-memories/approved-memory.jpg?token=local-e2e-signed-token&expires=1800000000`;
+const FIXTURE_VIDEO = `http://${HOST}:${PORT}/storage/v1/object/sign/event-memories/approved-memory.mp4?token=local-e2e-signed-video-token&expires=1800000000`;
 
 function resetState() {
   return {
@@ -40,6 +41,7 @@ function resetState() {
       { id: MEMORY_ID, contributor_name: "Maya Guest", contributor_album_id: ALBUM_ID, album_title: "The October Family", message: "The best dance floor and the kindest hosts.", media_kind: "message", media_url: null, moderation_status: "pending", consent_to_display: true, created_at: "2026-12-12T20:00:00.000Z" },
       { id: REJECTED_MEMORY_ID, contributor_name: "Oliver Guest", contributor_album_id: ALBUM_ID, album_title: "The October Family", message: "A previously rejected sample that can be restored.", media_kind: "message", media_url: null, moderation_status: "rejected", consent_to_display: true, created_at: "2026-12-12T19:00:00.000Z" },
       { id: "55555555-5555-4555-8555-555555555555", contributor_name: "Approved Guest", contributor_album_id: ALBUM_ID, album_title: "The October Family", message: "An approved message visible to guests.", media_kind: "photo", media_url: FIXTURE_IMAGE, moderation_status: "approved", consent_to_display: true, created_at: "2026-12-12T18:00:00.000Z" },
+      { id: "99999999-9999-4999-8999-999999999999", contributor_name: "Unconsented Guest", contributor_album_id: ALBUM_ID, album_title: "The October Family", message: "An approved but unconsented sample that must remain private.", media_kind: "message", media_url: null, moderation_status: "approved", consent_to_display: false, created_at: "2026-12-12T17:00:00.000Z" },
     ],
     nextAlbum: 1,
     paginationEnabled: false,
@@ -153,9 +155,29 @@ const server = http.createServer(async (req, res) => {
     state.event.theme_config = { id };
     return json(res, { theme_config: state.event.theme_config }, 200, origin);
   }
+  if (url.pathname === "/__enable-video-fixtures" && req.method === "POST") {
+    state.event.cover_url = FIXTURE_VIDEO;
+    const approved = state.memories.find((memory) => memory.moderation_status === "approved" && memory.consent_to_display);
+    if (approved) {
+      approved.media_kind = "video";
+      approved.media_url = FIXTURE_VIDEO;
+    }
+    return json(res, { ok: true }, 200, origin);
+  }
   if (url.pathname === "/__enable-pagination" && req.method === "POST") {
     state.paginationEnabled = true;
     return json(res, { ok: true }, 200, origin);
+  }
+  if (url.pathname.startsWith("/storage/v1/object/sign/event-memories/") && req.method === "GET" && url.pathname.endsWith(".mp4")) {
+    res.writeHead(200, {
+      "content-type": "video/mp4",
+      "content-length": "0",
+      "cache-control": "no-store",
+      "access-control-allow-origin": origin || "*",
+      vary: "Origin",
+    });
+    res.end();
+    return;
   }
   if (url.pathname.startsWith("/storage/v1/object/sign/event-memories/") && req.method === "GET") {
     res.writeHead(200, {
@@ -186,7 +208,18 @@ const server = http.createServer(async (req, res) => {
       const slug = url.searchParams.get("slug");
       record(req, url, null);
       if (slug !== EVENT_SLUG) return json(res, { error: "This event is not available." }, 404, origin);
-      return json(res, eventPublicPayload(), 200, origin);
+      const payload = eventPublicPayload();
+      const albumId = url.searchParams.get("album_id");
+      if (albumId !== null) {
+        const album = payload.albums.find((item) => item.id === albumId);
+        if (!album) return json(res, { error: "This album is not available." }, 404, origin);
+        return json(res, {
+          ...payload,
+          album,
+          memories: payload.memories.filter((memory) => memory.contributor_album_id === albumId),
+        }, 200, origin);
+      }
+      return json(res, payload, 200, origin);
     }
     if (req.method === "POST") {
       const raw = await bodyBuffer(req);

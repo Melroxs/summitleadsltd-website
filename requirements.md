@@ -8,7 +8,7 @@ The product page will present three distinct wedding directions from the supplie
 
 ## Real event guest experience
 
-An event’s commissioned visual direction is applied from its stored `theme_config.id` by application code provisioned by Summit Leads. There is no customer-facing event builder, theme builder, theme picker, or theme selector. An unrecognised/legacy theme continues to use the existing public event page.
+An event’s commissioned visual direction is applied from its stored `theme_config.id` by application code provisioned by Summit Leads. The same registered palette and typography carry through the public event page, contributor album, venue slideshow, and printable book; the primary event page may retain its bespoke composition. There is no customer-facing event builder, theme builder, theme picker, or theme selector. An unrecognised/legacy theme continues to use the existing public event page and the registry’s existing fallback.
 
 Each of the three real event designs must use the existing Supabase data contracts and preserve the end-to-end paths:
 
@@ -17,6 +17,7 @@ Each of the three real event designs must use the existing Supabase data contrac
 - Upload limits remain enforced as currently implemented: 50 MB server-side and 60-second video length checked in the browser; HEIC conversion remains supported.
 - Only consented, approved memories are shown in public event, album, slideshow, and book views. Public media URLs remain signed and temporary.
 - Existing album, slideshow, printable-book, and organiser/moderator URLs remain intact.
+- Event cover videos and slideshow video/timed progression do not start automatically when `prefers-reduced-motion: reduce` is active. Explicit user playback remains available through visible video controls or the slideshow control.
 
 ## Organiser and moderator experience
 
@@ -24,7 +25,7 @@ Only authorised moderator accounts can access `/event-book/dashboard`. Authentic
 
 ## Design and accessibility
 
-The three designs must be compositionally distinct, not palette-only variations: European estate editorial, architectural Mediterranean atelier, and cinematic black-tie celebration. Their responsive layouts, typography, imagery, and section rhythm follow the supplied design references. Section and button motion is subtle and short, and respects `prefers-reduced-motion`; keyboard focus, semantic controls, and usable mobile layouts are required.
+The three designs must be compositionally distinct, not palette-only variations: European estate editorial, architectural Mediterranean atelier, and cinematic black-tie celebration. Their responsive layouts, typography, imagery, and section rhythm follow the supplied design references. Section and button motion is subtle and short, and respects `prefers-reduced-motion`; autoplaying video and timed slideshow movement must also stop by default for that preference. Keyboard focus, semantic controls, and usable mobile layouts are required.
 
 ## Delivery boundaries
 

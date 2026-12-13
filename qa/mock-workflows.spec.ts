@@ -3,7 +3,13 @@ import { test, expect, type Page, type APIRequestContext } from "@playwright/tes
 const MOCK_API = "http://127.0.0.1:4321";
 const EVENT_PATH = "/e/mock-wedding";
 const EVENT_ID = "11111111-1111-4111-8111-111111111111";
+const ALBUM_ID = "22222222-2222-4222-8222-222222222222";
 const ACCESS_TOKEN = "local-e2e-moderator-access-token";
+const COMMISSIONED_THEMES = [
+  { id: "editorial-estate", background: "#f3efe5", font: "editorial" },
+  { id: "modern-atelier", background: "#e8e4dc", font: "modern" },
+  { id: "grand-celebration", background: "#151113", font: "editorial" },
+];
 
 async function resetMock(request: APIRequestContext) {
   const response = await request.post(`${MOCK_API}/__reset`);
@@ -69,6 +75,84 @@ test.describe("Event Book workflows against local Supabase mocks only", () => {
       await expect(page.getByRole("link", { name: /OPEN VENUE SLIDESHOW/ })).toHaveAttribute("href", EVENT_PATH + "/slideshow");
       await expect(page.getByRole("link", { name: /VIEW \/ PRINT DIGITAL BOOK/ })).toHaveAttribute("href", EVENT_PATH + "/book");
     }
+  });
+
+  test("commissioned theme tokens persist across album, slideshow, and printable book routes", async ({ page, request }) => {
+    for (const theme of COMMISSIONED_THEMES) {
+      const themeResponse = await request.post(`${MOCK_API}/__set-theme`, { data: { id: theme.id } });
+      expect(themeResponse.ok()).toBeTruthy();
+
+      await page.goto(`${EVENT_PATH}/album/${ALBUM_ID}`);
+      const album = page.locator(".contributor-album-page");
+      await expect(album).toHaveAttribute("data-event-theme", theme.id);
+      await expect(album).toHaveAttribute("data-event-font", theme.font);
+      await expect(album).toHaveCSS("--event-bg", theme.background);
+      await expect(page.getByRole("heading", { name: "The October Family" })).toBeVisible();
+      await expect(page.getByText("An approved message visible to guests.")).toBeVisible();
+      await expect(page.getByText(/previously rejected sample|best dance floor|unconsented sample/i)).toHaveCount(0);
+      await expect(album.locator(".event-memory-card img")).toHaveAttribute("src", /token=local-e2e-signed-token/);
+      await expect(album.getByRole("link", { name: /BACK TO ALL CONTRIBUTOR ALBUMS/ })).toHaveAttribute("href", EVENT_PATH);
+
+      await page.goto(`${EVENT_PATH}/slideshow`);
+      const slideshow = page.locator(".event-slideshow");
+      await expect(slideshow).toHaveAttribute("data-event-theme", theme.id);
+      await expect(slideshow).toHaveAttribute("data-event-font", theme.font);
+      await expect(slideshow).toHaveCSS("--event-bg", theme.background);
+      await expect(page.getByText("An approved message visible to guests.")).toBeVisible();
+      await expect(page.getByText(/previously rejected sample|best dance floor|unconsented sample/i)).toHaveCount(0);
+      await expect(slideshow.locator(".slide-stage img")).toHaveAttribute("src", /token=local-e2e-signed-token/);
+      await expect(slideshow.getByRole("link", { name: /EVENT GALLERY/ })).toHaveAttribute("href", EVENT_PATH);
+
+      await page.goto(`${EVENT_PATH}/book`);
+      const book = page.locator(".digital-book");
+      await expect(book).toHaveAttribute("data-event-theme", theme.id);
+      await expect(book).toHaveAttribute("data-event-font", theme.font);
+      await expect(book).toHaveCSS("--event-bg", theme.background);
+      await expect(page.getByText("An approved message visible to guests.")).toBeVisible();
+      await expect(page.getByText(/previously rejected sample|best dance floor|unconsented sample/i)).toHaveCount(0);
+      await expect(book.locator(".book-memory img")).toHaveAttribute("src", /token=local-e2e-signed-token/);
+      await expect(book.getByRole("link", { name: /EVENT GALLERY/ })).toHaveAttribute("href", EVENT_PATH);
+
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(".book-toolbar")).toBeHidden();
+      await expect(book).toHaveCSS("--event-text", "#211f1c");
+      await page.emulateMedia({ media: "screen" });
+    }
+
+    const calls = await mockCalls(request);
+    expect(calls.some((call) => call.path.endsWith("/event-guest") && call.query.album_id === ALBUM_ID)).toBe(true);
+  });
+
+  test("reduced motion prevents ambient and slideshow videos from starting automatically", async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      const testWindow = window as Window & { __eventBookVideoPlayCalls?: number };
+      testWindow.__eventBookVideoPlayCalls = 0;
+      HTMLMediaElement.prototype.play = function play() {
+        testWindow.__eventBookVideoPlayCalls = (testWindow.__eventBookVideoPlayCalls || 0) + 1;
+        return Promise.resolve();
+      };
+    });
+    const videoFixture = await request.post(`${MOCK_API}/__enable-video-fixtures`);
+    expect(videoFixture.ok()).toBeTruthy();
+
+    await page.goto(EVENT_PATH);
+    const ambientVideo = page.locator("video.live-event-photo").first();
+    await expect(ambientVideo).toBeVisible();
+    await expect(ambientVideo).toHaveAttribute("controls", "");
+    expect(await ambientVideo.evaluate((video) => video.hasAttribute("autoplay"))).toBe(false);
+    expect(await ambientVideo.evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
+    expect(await page.evaluate(() => (window as Window & { __eventBookVideoPlayCalls?: number }).__eventBookVideoPlayCalls)).toBe(0);
+
+    await page.goto(`${EVENT_PATH}/slideshow`);
+    const slideVideo = page.locator(".slide-stage video");
+    await expect(slideVideo).toBeVisible();
+    expect(await slideVideo.evaluate((video) => video.hasAttribute("autoplay"))).toBe(false);
+    expect(await slideVideo.evaluate((video) => (video as HTMLVideoElement).paused)).toBe(true);
+    expect(await page.evaluate(() => (window as Window & { __eventBookVideoPlayCalls?: number }).__eventBookVideoPlayCalls)).toBe(0);
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(async () => page.evaluate(() => (window as Window & { __eventBookVideoPlayCalls?: number }).__eventBookVideoPlayCalls || 0)).toBeGreaterThan(0);
   });
 
   test("guest creates a shared album and submits a consented photo and message", async ({ page, request }) => {

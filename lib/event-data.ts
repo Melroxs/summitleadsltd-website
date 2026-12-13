@@ -8,12 +8,14 @@
 
 export const PUBLIC_EVENT_ENDPOINT = "/functions/v1/event-guest";
 
-export async function getPublicEvent<T>(slug: string): Promise<T | null> {
+export async function getPublicEvent<T>(slug: string, albumId?: string): Promise<T | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;
   try {
-    const response = await fetch(`${url}${PUBLIC_EVENT_ENDPOINT}?slug=${encodeURIComponent(slug)}`, {
+    const query = new URLSearchParams({ slug });
+    if (albumId) query.set("album_id", albumId);
+    const response = await fetch(`${url}${PUBLIC_EVENT_ENDPOINT}?${query.toString()}`, {
       headers: { apikey: key },
       cache: "no-store",
     });

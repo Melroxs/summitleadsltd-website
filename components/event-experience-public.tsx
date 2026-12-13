@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
 import type { EventBookConcept } from "@/lib/event-book-concepts";
 
@@ -42,7 +43,7 @@ const VIDEO_URL = /\.(mp4|m4v|mov|webm|ogv)(?:[?#]|$)/i;
 function Media({ url, alt, priority = false }: { url: string | null; alt: string; priority?: boolean }) {
   if (!url) return <div className="live-event-placeholder" aria-hidden="true"><span>THE EVENT BOOK</span></div>;
   return VIDEO_URL.test(url)
-    ? <video className="live-event-photo" src={url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
+    ? <AmbientVideo className="live-event-photo" src={url} label={alt} />
     : <img className="live-event-photo" src={url} alt={alt} fetchPriority={priority ? "high" : "auto"} />;
 }
 

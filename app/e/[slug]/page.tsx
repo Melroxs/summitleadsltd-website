@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
 import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
 import { getPublicEvent } from "@/lib/event-data";
@@ -71,7 +72,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
       <section className="event-public-hero">
         {event.cover_url ? <div className="event-cover-image">
           {isVideoCover(event.cover_url)
-            ? <video src={event.cover_url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
+            ? <AmbientVideo src={event.cover_url} className="event-ambient-video" label="Event cover video" />
             : <img src={event.cover_url} alt="" />}
         </div> : null}
         <div className="event-hero-content">
@@ -92,7 +93,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
             <div className="contributor-album-cover">
               {album.cover_url
                 ? (isVideoCover(album.cover_url)
-                  ? <video src={album.cover_url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
+                  ? <AmbientVideo src={album.cover_url} className="event-ambient-video" label={`${album.album_title} cover video`} />
                   : <img src={album.cover_url} alt="" loading="lazy" />)
                 : <span>✦</span>}
               <small>{album.item_count} {album.item_count === 1 ? "MEMORY" : "MEMORIES"}</small>

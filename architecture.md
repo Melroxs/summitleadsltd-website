@@ -6,7 +6,7 @@ This Next.js 15 App Router repository contains Summit Leads’ existing commerci
 
 Three fictional, read-only concept previews are served at `/services/event-experiences/concepts/[concept]`. They show the design directions using explicitly illustrative Amelia & James copy and reference photography. Their guest-upload affordances lead to an enquiry rather than pretending a mock contribution was stored.
 
-Commissioned event pages continue to use `/e/[slug]`. `theme_config.id` maps to one of the three Summit Leads-provisioned design directions; the map is application-owned and no selector is exposed to customers. Existing/unknown legacy theme values continue through the current public-event renderer. Every design branch uses `getPublicEvent` from `lib/event-data.ts`, the existing `EventGuestForm`, and the existing album, slideshow, and print-book paths.
+Commissioned event pages continue to use `/e/[slug]`. `theme_config.id` maps to one of the three Summit Leads-provisioned design directions; the map is application-owned and no selector is exposed to customers. The public event, contributor album, slideshow, and printable book resolve the same ID through `getEventTheme`; the landing event page may use its bespoke composition, while secondary views reuse the registered palette and typography. Existing/unknown legacy values continue through the generic public-event renderer and the registry's established default. Public route data continues through `getPublicEvent` from `lib/event-data.ts`, including its existing album-scoped query.
 
 ## Data and security boundaries
 
@@ -21,9 +21,9 @@ Commissioned event pages continue to use `/e/[slug]`. `theme_config.id` maps to 
 - `app/services/event-experiences/page.tsx`: commercial content, indicative packages, contact pathways, and three concept links.
 - `lib/event-book-concepts.ts`: immutable design definitions and fictional preview content; it does not create event records or persist guest data.
 - `app/services/event-experiences/concepts/[concept]/page.tsx`: direct concept demonstration routes.
-- `app/e/[slug]/page.tsx`: fetches event data and dispatches to a bespoke design only when a recognised provisioned concept ID is present; otherwise preserves the existing generic design.
+- `app/e/[slug]/page.tsx`: fetches event data and dispatches to a bespoke design only when a recognised provisioned concept ID is present; otherwise preserves the existing generic design. Cover/album ambient video uses a reduced-motion-aware client component.
 - `components/event-experience-public.tsx`: three tailored presentations of the same live event data and guest form.
-- `/e/[slug]/album/[albumId]`, `/e/[slug]/slideshow`, and `/e/[slug]/book`: existing public-display routes.
+- `/e/[slug]/album/[albumId]`, `/e/[slug]/slideshow`, and `/e/[slug]/book`: existing public-display routes using the same app-owned theme tokens without changing their URLs or public data contract.
 - `/event-book/dashboard`: existing moderator-only login, event list, review, album management, and download workflow.
 
 ## Design direction
@@ -38,4 +38,4 @@ The fictional preview includes an explicit demonstration notice. Live event page
 
 ## Motion, accessibility, and assets
 
-Section reveals and button responses are brief and restrained; reduced-motion mode removes non-essential movement. Native links/forms, visible focus, keyboard-operable gallery controls, descriptive image alternatives, responsive columns, and mobile-safe controls are required. Photography uses the Unsplash URLs supplied by the design-reference archive; no unprovided wedding client imagery is implied.
+Section reveals and button responses are brief and restrained; reduced-motion mode removes non-essential movement and prevents ambient/slideshow videos and timed slideshow progression from starting automatically. Video controls remain available for explicit playback. Native links/forms, visible focus, keyboard-operable gallery controls, descriptive image alternatives, responsive columns, and mobile-safe controls are required. Photography uses the Unsplash URLs supplied by the design-reference archive; no unprovided wedding client imagery is implied.
