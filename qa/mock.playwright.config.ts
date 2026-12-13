@@ -32,6 +32,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
       env: {
+        EVENTBOOK_NEXT_DIST_DIR: ".next-dev-e2e",
         NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:4321",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-e2e-public-key-only",
       },
