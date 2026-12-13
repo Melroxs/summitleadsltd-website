@@ -68,3 +68,20 @@ export function eventThemeStyle(theme: EventTheme) {
     "--event-accent-soft": theme.palette.accentSoft,
   } as CSSProperties & Record<string, string>;
 }
+
+/** Commissioned designs are selected only by Summit Leads when provisioning an event. */
+export type CommissionedEventDesignId = "editorial-estate" | "modern-atelier" | "grand-celebration";
+
+const COMMISSIONED_EVENT_DESIGNS: readonly CommissionedEventDesignId[] = [
+  "editorial-estate",
+  "modern-atelier",
+  "grand-celebration",
+];
+
+export function getCommissionedEventDesignId(value: unknown): CommissionedEventDesignId | null {
+  if (!value || typeof value !== "object") return null;
+  const id = (value as { id?: unknown }).id;
+  return typeof id === "string" && COMMISSIONED_EVENT_DESIGNS.includes(id as CommissionedEventDesignId)
+    ? id as CommissionedEventDesignId
+    : null;
+}

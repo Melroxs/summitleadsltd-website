@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:event-book:mock": "playwright test -c qa/mock-event-book.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

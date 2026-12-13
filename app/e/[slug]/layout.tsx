@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./event-guest.css";
+import "./event-designs.css";
 
 export const metadata: Metadata = {
   title: "The Event Book | Shared Memories",
