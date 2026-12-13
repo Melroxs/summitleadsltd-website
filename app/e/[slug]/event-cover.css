@@ -1,0 +1,3 @@
+/* A cover can be a video, so the media element needs the same box as an image. */
+.event-cover-image video{width:100%;height:100%;object-fit:cover;display:block}
+.contributor-album-cover>video{width:100%;height:100%;object-fit:cover;display:block}

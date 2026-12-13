@@ -1,0 +1,9 @@
+/* Extra styles for the moderator dashboard. */
+
+/* Download link inside a reviewed memory card. */
+.moderator-download{display:inline-block;margin-top:10px;color:#d6bf88;font:9px var(--font-mono);letter-spacing:.12em;text-decoration:none}
+.moderator-download:hover{text-decoration:underline}
+
+/* A rejected submission stays on screen so it can be restored. */
+.event-review-card.is-rejected{opacity:.72;border-color:rgba(240,165,165,.3)}
+.event-review-card.is-rejected img,.event-review-card.is-rejected video{filter:grayscale(.6)}
