@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { createBrowserClient } from "@supabase/ssr";
 import type { Session } from "@supabase/supabase-js";
 import { SiteHeader } from "@/components/site-header";
@@ -256,7 +257,7 @@ export function EventBookDashboard() {
                 <div className="event-card-top"><span className={`event-status event-status-${item.status}`}>{item.status}</span><span>{item.event_type}</span></div>
                 <h3>{item.event_name}</h3><p>{[item.event_date, item.venue].filter(Boolean).join(" · ") || "Date and venue not set"}</p>
                 <div className="event-card-stats"><span><b>{item.counts.pending}</b> awaiting review</span><span><b>{item.counts.approved}</b> approved</span></div>
-                {item.status === "live" ? <div className="event-qr"><img src={`https://api.qrserver.com/v1/create-qr-code/?size=112x112&margin=8&data=${encodeURIComponent(item.guest_url)}`} alt={`QR code for ${item.event_name}`} /><div><span className="event-dashboard-eyebrow">GUEST LINK</span><a href={item.guest_url} target="_blank" rel="noopener noreferrer">{item.guest_url.replace("https://","")}</a><button type="button" onClick={() => void copyLink(item.guest_url)}>COPY LINK ↗</button></div></div> : <p className="event-draft-hint">Publish to activate the guest page and QR code.</p>}
+                {item.status === "live" ? <div className="event-qr"><Image src={`https://api.qrserver.com/v1/create-qr-code/?size=112x112&margin=8&data=${encodeURIComponent(item.guest_url)}`} alt={`QR code for ${item.event_name}`} width={112} height={112} unoptimized /><div><span className="event-dashboard-eyebrow">GUEST LINK</span><a href={item.guest_url} target="_blank" rel="noopener noreferrer">{item.guest_url.replace("https://","")}</a><button type="button" onClick={() => void copyLink(item.guest_url)}>COPY LINK ↗</button></div></div> : <p className="event-draft-hint">Publish to activate the guest page and QR code.</p>}
                 <div className="event-card-actions">
                   <button type="button" disabled={busy} onClick={() => void updateEvent(item,{status:item.status === "live" ? "draft" : "live"})}>{item.status === "live" ? "UNPUBLISH" : "PUBLISH EVENT"}</button>
                   <button type="button" disabled={busy} onClick={() => void review(item)}>REVIEW ({item.counts.pending})</button>
@@ -269,7 +270,7 @@ export function EventBookDashboard() {
           {selected ? <section className="event-dashboard-panel event-review-panel">
             <div className="event-review-heading"><div><span className="event-dashboard-eyebrow">MODERATION & ALBUM MANAGEMENT</span><h2>{selected.event_name} <em>submissions.</em></h2></div><button type="button" onClick={() => {setSelected(null);setMemories([]);}}>CLOSE ×</button></div>
             {busy && !memories.length ? <p>Loading…</p> : memories.length ? <><div className="event-review-grid">{memories.map(memory => <article className={`event-review-card${memory.moderation_status === "rejected" ? " is-rejected" : ""}`} key={memory.id}>
-              {memory.media_url && memory.media_kind === "photo" ? <img src={memory.media_url} alt="Guest submission" /> : null}
+              {memory.media_url && memory.media_kind === "photo" ? <Image src={memory.media_url} alt="Guest submission" width={1200} height={900} unoptimized sizes="(max-width: 760px) 100vw, 33vw" /> : null}
               {memory.media_url && memory.media_kind === "video" ? <video src={memory.media_url} controls playsInline /> : null}
               {memory.message ? <p>{memory.message}</p> : null}<small>FROM {memory.contributor_name || "A GUEST"}</small><small>STATUS · {memory.moderation_status.toUpperCase()}</small>
               <label className="moderator-album-field"><span>FILE THIS CONTRIBUTION IN</span>

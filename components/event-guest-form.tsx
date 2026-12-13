@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isHeicCandidate, MAX_UPLOAD_BYTES, prepareUpload } from "../lib/heic-upload";
 import { isVideoCandidate, MAX_VIDEO_SECONDS, readVideoDuration } from "../lib/media-limits";
 
@@ -32,7 +32,7 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
 
-  async function loadAlbums() {
+  const loadAlbums = useCallback(async () => {
     if (!apiUrl || !publicKey) { setLoading(false); return; }
     try {
       const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
@@ -48,9 +48,9 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     } catch (error) {
       setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Albums could not be loaded." });
     } finally { setLoading(false); }
-  }
+  }, [slug]);
 
-  useEffect(() => { void loadAlbums(); }, [slug]);
+  useEffect(() => { void loadAlbums(); }, [loadAlbums]);
 
   async function createAlbum() {
     if (!apiUrl || !publicKey || !albumTitle.trim()) {

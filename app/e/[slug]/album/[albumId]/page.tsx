@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getPublicEvent } from "@/lib/event-data";
 import { eventThemeStyle, getEventTheme } from "@/lib/event-themes";
@@ -63,7 +64,7 @@ export default async function ContributorAlbumPage({
             {data.memories.map((memory) => (
               <article className="event-memory-card" key={memory.id}>
                 {memory.media_url && memory.media_kind === "photo" ? (
-                  <img src={memory.media_url} alt={`Shared by ${album.contributor_name}`} loading="lazy" />
+                  <Image src={memory.media_url} alt={`Shared by ${album.contributor_name}`} width={1200} height={900} unoptimized loading="lazy" sizes="(max-width: 480px) 100vw, 33vw" />
                 ) : null}
                 {memory.media_url && memory.media_kind === "video" ? (
                   <video src={memory.media_url} controls playsInline preload="metadata" />

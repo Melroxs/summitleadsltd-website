@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
@@ -73,7 +74,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
         {event.cover_url ? <div className="event-cover-image">
           {isVideoCover(event.cover_url)
             ? <AmbientVideo src={event.cover_url} className="event-ambient-video" label="Event cover video" />
-            : <img src={event.cover_url} alt="" />}
+            : <Image src={event.cover_url} alt="" width={1600} height={1000} unoptimized sizes="100vw" />}
         </div> : null}
         <div className="event-hero-content">
           <span className="event-eyebrow">{event.event_type.toUpperCase()} · A SHARED MEMORY COLLECTION</span>
@@ -94,7 +95,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
               {album.cover_url
                 ? (isVideoCover(album.cover_url)
                   ? <AmbientVideo src={album.cover_url} className="event-ambient-video" label={`${album.album_title} cover video`} />
-                  : <img src={album.cover_url} alt="" loading="lazy" />)
+                  : <Image src={album.cover_url} alt="" width={1200} height={900} unoptimized loading="lazy" sizes="(max-width: 760px) 100vw, 33vw" />)
                 : <span>✦</span>}
               <small>{album.item_count} {album.item_count === 1 ? "MEMORY" : "MEMORIES"}</small>
             </div>

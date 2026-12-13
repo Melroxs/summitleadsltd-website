@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PrintBookButton } from "@/components/print-book-button";
 import { getPublicEvent } from "@/lib/event-data";
@@ -44,7 +45,7 @@ export default async function DigitalBookPage({ params }: { params: Promise<{ sl
         <PrintBookButton />
       </nav>
       <section className="book-cover">
-        {data.event.cover_url ? <img src={data.event.cover_url} alt="Event cover" /> : null}
+        {data.event.cover_url ? <Image src={data.event.cover_url} alt="Event cover" width={1600} height={1000} unoptimized sizes="100vw" /> : null}
         <span>THE EVENT BOOK</span>
         <h1>{data.event.event_name}</h1>
         <p>{[data.event.event_date, data.event.venue].filter(Boolean).join(" · ")}</p>
@@ -54,7 +55,7 @@ export default async function DigitalBookPage({ params }: { params: Promise<{ sl
         {data.memories.map((memory, index) => (
           <article className="book-memory" key={memory.id}>
             {memory.media_url && memory.media_kind === "photo" ? (
-              <img src={memory.media_url} alt="A shared event memory" />
+              <Image src={memory.media_url} alt="A shared event memory" width={1200} height={900} unoptimized sizes="(max-width: 760px) 100vw, 50vw" />
             ) : null}
             {memory.message ? <blockquote>{memory.message}</blockquote> : null}
             {memory.contributor_name ? <small>SHARED BY {memory.contributor_name}</small> : null}

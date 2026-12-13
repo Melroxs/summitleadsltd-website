@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { eventThemeStyle, type EventTheme } from "@/lib/event-themes";
 
@@ -87,7 +88,7 @@ export function EventSlideshow({
       {current ? (
         <section className="slide-stage" key={current.id}>
           {current.media_url && current.media_kind === "photo" ? (
-            <img src={current.media_url} alt="Shared wedding memory" />
+            <Image src={current.media_url} alt="Shared wedding memory" width={1600} height={1200} unoptimized sizes="100vw" />
           ) : null}
           {current.media_url && current.media_kind === "video" ? (
             <video

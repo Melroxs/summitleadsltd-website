@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import type { ConceptAlbumPreview } from "@/lib/event-book-concepts";
 
 export function EventConceptGallery({ albums }: { albums: ConceptAlbumPreview[] }) {
@@ -28,7 +29,7 @@ export function EventConceptGallery({ albums }: { albums: ConceptAlbumPreview[] 
     <div className="concept-album-grid">
       {albums.map((album, index) => <article className="concept-album-card" key={album.title}>
         <button className="concept-album-image" type="button" onClick={(event) => { triggerRef.current = event.currentTarget; setActiveIndex(index); }} aria-label={`Open ${album.title} image preview`}>
-          <img src={album.cover} alt={album.alt} loading={index < 3 ? "eager" : "lazy"} />
+          <Image src={album.cover} alt={album.alt} width={1200} height={900} loading={index < 3 ? "eager" : "lazy"} sizes="(max-width: 640px) 50vw, (max-width: 900px) 50vw, 25vw" />
           <span className="concept-album-open" aria-hidden="true">↗</span>
         </button>
         <div className="concept-album-info">
@@ -42,7 +43,7 @@ export function EventConceptGallery({ albums }: { albums: ConceptAlbumPreview[] 
       <button className="concept-lightbox-close" type="button" onClick={() => setActiveIndex(null)} aria-label="Close image preview">×</button>
       <button className="concept-lightbox-nav concept-lightbox-nav--previous" type="button" onClick={() => setActiveIndex((activeIndex! - 1 + albums.length) % albums.length)} aria-label="Previous album image">←</button>
       <figure>
-        <img src={active.cover} alt={active.alt} />
+        <Image src={active.cover} alt={active.alt} width={1600} height={1200} sizes="(max-width: 640px) 85vw, 75vw" />
         <figcaption><span>{active.contributor}</span><strong>{active.title}</strong><small>{active.photoCount} photos · {active.videoCount} films · illustrative preview</small></figcaption>
       </figure>
       <button className="concept-lightbox-nav concept-lightbox-nav--next" type="button" onClick={() => setActiveIndex((activeIndex! + 1) % albums.length)} aria-label="Next album image">→</button>

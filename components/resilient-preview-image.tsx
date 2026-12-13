@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 type Props = {
   src: string;
   alt: string;
@@ -23,9 +25,12 @@ function makeFallback(title: string, label: string, index: number) {
 }
 
 export function ResilientPreviewImage({ src, alt, fallbackTitle, fallbackLabel, index = 0, className }: Props) {
-  return <img
+  return <Image
     src={src}
     alt={alt}
+    width={1200}
+    height={720}
+    unoptimized
     className={className}
     loading="lazy"
     decoding="async"

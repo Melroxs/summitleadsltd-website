@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
 import type { EventBookConcept } from "@/lib/event-book-concepts";
@@ -44,7 +45,7 @@ function Media({ url, alt, priority = false }: { url: string | null; alt: string
   if (!url) return <div className="live-event-placeholder" aria-hidden="true"><span>THE EVENT BOOK</span></div>;
   return VIDEO_URL.test(url)
     ? <AmbientVideo className="live-event-photo" src={url} label={alt} />
-    : <img className="live-event-photo" src={url} alt={alt} fetchPriority={priority ? "high" : "auto"} />;
+    : <Image className="live-event-photo" src={url} alt={alt} width={1600} height={1200} unoptimized priority={priority} sizes="(max-width: 768px) 100vw, 50vw" />;
 }
 
 function EventDate({ date }: { date: string | null }) {
