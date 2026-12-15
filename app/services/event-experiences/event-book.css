@@ -93,3 +93,16 @@
 .event-book-package-price--seasonal strong{color:#f0d28e;font:600 38px var(--font-display)}
 .event-book-package-price--seasonal>span{flex-basis:100%;margin-top:-4px;color:#c8d2cc;font-size:11px;letter-spacing:.04em}
 @media(max-width:760px){.event-book-seasonal-banner{margin:-23px -23px 18px}.event-book-seasonal-script{font-size:23px}}
+
+
+/* Decorative red Christmas gift bow above the seasonal offer */
+.event-book-seasonal-banner{position:relative;padding-top:39px}
+.event-book-christmas-bow{position:absolute;z-index:2;top:-19px;left:50%;display:block;width:92px;height:54px;transform:translateX(-50%);filter:drop-shadow(0 4px 5px rgba(0,0,0,.38))}
+.event-book-christmas-bow:before,.event-book-christmas-bow:after{position:absolute;top:27px;width:25px;height:31px;content:"";background:linear-gradient(135deg,#f04a50 0%,#bd101d 52%,#790b16 100%);clip-path:polygon(0 0,100% 0,78% 100%,48% 77%,15% 100%);transform-origin:top center}
+.event-book-christmas-bow:before{left:21px;transform:rotate(17deg)}
+.event-book-christmas-bow:after{right:21px;transform:rotate(-17deg) scaleX(-1)}
+.event-book-bow-loop{position:absolute;top:8px;width:39px;height:27px;border:1px solid rgba(255,190,183,.48);background:linear-gradient(145deg,#ff6b6b 0%,#d51d2b 45%,#8e0b19 100%);box-shadow:inset 0 2px 4px rgba(255,255,255,.22),inset 0 -3px 5px rgba(63,0,8,.35)}
+.event-book-bow-loop--left{left:8px;border-radius:85% 20% 75% 35%;transform:rotate(23deg)}
+.event-book-bow-loop--right{right:8px;border-radius:20% 85% 35% 75%;transform:rotate(-23deg)}
+.event-book-bow-knot{position:absolute;z-index:1;top:17px;left:39px;width:16px;height:16px;border:1px solid rgba(255,190,183,.55);border-radius:5px;background:radial-gradient(circle at 35% 25%,#ff8585,#d21c2b 55%,#850b18);box-shadow:0 2px 4px rgba(0,0,0,.28)}
+@media(max-width:760px){.event-book-christmas-bow{top:-18px;transform:translateX(-50%) scale(.92)}.event-book-seasonal-banner{padding-top:37px}}
