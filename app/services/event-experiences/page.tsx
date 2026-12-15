@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SectionKicker } from "@/components/section-kicker";
 
 const packages = [
-  { name: "Essential Memories", price: "R1,250", note: "For intimate celebrations", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery setup"] },
+  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R299", note: "For intimate celebrations", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery setup"] },
   { name: "Celebration Experience", price: "R2,500", note: "For weddings and milestone events", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
   { name: "Premium Event Experience", price: "R4,500", note: "For a more immersive event", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
   { name: "Schools & Corporate", price: "From R5,500", note: "For larger guest communities", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Event-specific delivery plan"] },
@@ -86,7 +86,14 @@ export default function EventExperiencesPage() {
           <div className="section-inner">
             <SectionKicker>INTRODUCTORY PACKAGES</SectionKicker>
             <div className="section-heading"><h2>Choose the experience<br /><em>that fits your event.</em></h2><p>Starting prices for South African events. A final quote is confirmed after we understand the event size, content, hosting period and support required.</p></div>
-            <div className="event-book-package-grid">{packages.map((p, i) => <article className={i === 2 ? "event-book-package event-book-package--featured" : "event-book-package"} key={p.name}><span className="event-book-package-note">{p.note}</span><h3>{p.name}</h3><strong>{p.price}</strong><ul>{p.items.map(item => <li key={item}>{item}</li>)}</ul><Link href="/contact?service=Event%20Memory%20Experience">ENQUIRE ABOUT THIS PACKAGE ↗</Link></article>)}</div>
+            <div className="event-book-package-grid">{packages.map((p, i) => <article className={`event-book-package${i === 2 ? " event-book-package--featured" : ""}${i === 0 ? " event-book-package--seasonal" : ""}`} key={p.name}>
+                {i === 0 && <div className="event-book-seasonal-banner"><span className="event-book-christmas-bow" aria-hidden="true"><span className="event-book-bow-loop event-book-bow-loop--left" /><span className="event-book-bow-loop event-book-bow-loop--right" /><span className="event-book-bow-knot" /></span><span className="event-book-seasonal-kicker">✦ CHRISTMAS &amp; NEW YEAR SPECIAL ✦</span><span className="event-book-seasonal-script">A little festive magic</span><span className="event-book-seasonal-caption">LIMITED-TIME INTRODUCTORY OFFER</span></div>}
+                <span className="event-book-package-note">{p.note}</span>
+                <h3>{p.name}</h3>
+                {p.seasonalPrice ? <div className="event-book-package-price event-book-package-price--seasonal"><s className="event-book-original-price">{p.price}</s><strong>{p.seasonalPrice}</strong><span>Festive season price</span></div> : <strong>{p.price}</strong>}
+                <ul>{p.items.map(item => <li key={item}>{item}</li>)}</ul>
+                <Link href="/contact?service=Event%20Memory%20Experience">ENQUIRE ABOUT THIS PACKAGE ↗</Link>
+              </article>)}</div>
             <p className="event-book-pricing-note">Prices are indicative introductory rates, not a fixed quote. Print production, travel, on-site staffing, extended hosting, large-volume video storage and specialist integrations may be quoted separately. Upload limits, moderation arrangements, retention period and deliverables are agreed in writing before booking.</p>
           </div>
         </section>
@@ -96,7 +103,14 @@ export default function EventExperiencesPage() {
         </section>
 
         <section className="section event-book-demo">
-          <div className="section-inner event-book-demo-inner"><div><SectionKicker>SEE THE CONCEPT</SectionKicker><h2>Step inside a<br /><em>wedding experience.</em></h2><p>Explore the sample wedding experience and see how an event can be presented as a personalised digital destination.</p></div><a className="button button--primary" href="https://event-book-wedding-demo.vercel.app/" target="_blank" rel="noopener noreferrer">VIEW WEDDING DEMO ↗</a></div>
+          <div className="section-inner event-book-demo-inner">
+            <div>
+              <SectionKicker>WEDDING CONCEPTS</SectionKicker>
+              <h2>Three directions.<br /><em>One shared experience.</em></h2>
+              <p>Explore the original Event Book wedding concept websites, each with its own visual character.</p>
+            </div>
+            <Link className="button button--primary" href="/services/event-experiences/concepts">EXPLORE THE WEDDING CONCEPTS ↗</Link>
+          </div>
         </section>
 
         <section className="section event-book-quote">

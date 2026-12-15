@@ -1,0 +1,309 @@
+.concept-archive {
+  --archive-bg: #f3efe5;
+  --archive-text: #312f27;
+  --archive-muted: #777365;
+  --archive-accent: #85815f;
+  min-height: 100vh;
+  background: var(--archive-bg);
+  color: var(--archive-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.concept-archive * {
+  box-sizing: border-box;
+}
+
+.concept-archive a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.concept-archive-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 76px;
+  padding: 14px clamp(22px, 6vw, 88px);
+  border-bottom: 1px solid rgba(133, 129, 95, 0.25);
+}
+
+.concept-archive-brand {
+  font: 600 10px var(--font-body);
+  letter-spacing: 0.16em;
+}
+
+.concept-archive-brand small {
+  display: block;
+  margin-top: 5px;
+  color: var(--archive-muted);
+  font: 7px var(--font-mono);
+  letter-spacing: 0.2em;
+}
+
+.concept-archive-back,
+.concept-archive-kicker,
+.concept-archive-scroll,
+.concept-archive-index,
+.concept-archive-enter,
+.concept-archive-image-number,
+.concept-archive-image-action,
+.concept-archive-footer {
+  font: 8px var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.concept-archive-back {
+  padding: 12px 14px;
+  border: 1px solid rgba(133, 129, 95, 0.4);
+}
+
+.concept-archive-hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 0.68fr);
+  align-items: end;
+  gap: 24px 10%;
+  padding: clamp(78px, 11vw, 155px) clamp(26px, 10vw, 150px) clamp(65px, 8vw, 110px);
+}
+
+.concept-archive-kicker {
+  grid-column: 1 / -1;
+  color: var(--archive-accent);
+}
+
+.concept-archive-hero h1 {
+  margin: 0;
+  font: 500 clamp(54px, 8vw, 110px) / 0.9 var(--font-display);
+  letter-spacing: -0.05em;
+}
+
+.concept-archive-hero h1 em {
+  color: var(--archive-accent);
+  font-weight: 400;
+}
+
+.concept-archive-hero > p {
+  max-width: 400px;
+  margin: 0 0 7px;
+  color: var(--archive-muted);
+  font: italic 18px / 1.65 var(--font-display);
+}
+
+.concept-archive-scroll {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--archive-accent);
+}
+
+.concept-archive-scroll span {
+  margin-left: 14px;
+  font-size: 14px;
+}
+
+.concept-archive-list {
+  padding: 0 clamp(22px, 7vw, 104px);
+}
+
+.concept-archive-card {
+  --card-accent: #85815f;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: clamp(32px, 7vw, 106px);
+  padding: clamp(48px, 8vw, 110px) 0;
+  border-top: 1px solid rgba(133, 129, 95, 0.22);
+}
+
+.concept-archive-card[data-concept="modern-atelier"] {
+  --card-accent: #8a6b4b;
+}
+
+.concept-archive-card[data-concept="grand-celebration"] {
+  --card-accent: #c6a16e;
+}
+
+.concept-archive-card:nth-child(even) .concept-archive-visual {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.concept-archive-card:nth-child(even) .concept-archive-copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.concept-archive-visual {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.26;
+  overflow: hidden;
+  background: #d9d2bd;
+}
+
+.concept-archive-visual::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16), transparent 34%, rgba(0, 0, 0, 0.38));
+}
+
+.concept-archive-visual img {
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.concept-archive-visual:hover img {
+  transform: scale(1.025);
+}
+
+.concept-archive-image-number,
+.concept-archive-image-action {
+  position: absolute;
+  z-index: 1;
+  color: #fff;
+}
+
+.concept-archive-image-number {
+  top: 18px;
+  left: 18px;
+}
+
+.concept-archive-image-action {
+  right: 18px;
+  bottom: 18px;
+}
+
+.concept-archive-copy {
+  max-width: 480px;
+}
+
+.concept-archive-index {
+  color: var(--card-accent);
+}
+
+.concept-archive-copy h2 {
+  margin: 24px 0 8px;
+  font: 500 clamp(40px, 5.5vw, 72px) / 0.98 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.concept-archive-direction {
+  margin: 0 0 23px;
+  color: var(--card-accent);
+  font: italic 18px var(--font-display);
+}
+
+.concept-archive-copy > p:not(.concept-archive-direction) {
+  max-width: 360px;
+  color: var(--archive-muted);
+  font: 14px / 1.8 var(--font-body);
+}
+
+.concept-archive-enter {
+  display: inline-flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 19px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--card-accent);
+}
+
+.concept-archive-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 24px clamp(22px, 6vw, 88px);
+  background: #12120f;
+  color: #d7d0c5;
+  font-size: 7px;
+}
+
+.concept-archive-footer span {
+  color: #a7a094;
+}
+
+.concept-archive-card[data-concept="grand-celebration"] .concept-archive-copy h2 {
+  color: #241b1d;
+}
+
+.concept-archive-visual:focus-visible,
+.concept-archive a:focus-visible {
+  outline: 2px solid var(--archive-accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .concept-archive-nav {
+    min-height: 66px;
+    padding-inline: 20px;
+  }
+
+  .concept-archive-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 75px 23px 60px;
+  }
+
+  .concept-archive-kicker,
+  .concept-archive-scroll {
+    grid-column: auto;
+  }
+
+  .concept-archive-hero h1 {
+    font-size: clamp(53px, 14vw, 78px);
+  }
+
+  .concept-archive-hero > p {
+    max-width: 500px;
+  }
+
+  .concept-archive-list {
+    padding-inline: 22px;
+  }
+
+  .concept-archive-card,
+  .concept-archive-card:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding-block: 48px;
+  }
+
+  .concept-archive-card:nth-child(even) .concept-archive-visual,
+  .concept-archive-card:nth-child(even) .concept-archive-copy {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .concept-archive-visual {
+    aspect-ratio: 1.05;
+  }
+
+  .concept-archive-copy h2 {
+    margin-top: 18px;
+    font-size: clamp(42px, 12vw, 62px);
+  }
+
+  .concept-archive-footer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 22px;
+  }
+
+  .concept-archive-footer span {
+    order: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-archive-visual img {
+    transition: none;
+  }
+
+  .concept-archive-visual:hover img {
+    transform: none;
+  }
+}

@@ -12,9 +12,14 @@ Each event has a public website and a private memory collection:
 - `app/e/[slug]/slideshow` plays approved memories at the venue.
 - `app/e/[slug]/book` is the printable digital book.
 
-Every page reads its data through `lib/event-data.ts`. That file is the one
-place that knows the public endpoint (`/functions/v1/event-guest`) and the
-publishable key.
+Every public event view reads through `lib/event-data.ts`. Its optional album
+query preserves the existing `album_id` request; the helper owns the public
+endpoint (`/functions/v1/event-guest`) and publishable key.
+
+The application-owned `theme_config.id` registry applies the commissioned
+palette and typography consistently to the event page, album, slideshow, and
+printable book. The event page retains its bespoke composition for known
+commissioned IDs; unknown and legacy IDs retain the existing generic fallback.
 
 ## What the organiser uses
 
@@ -77,9 +82,10 @@ six preset themes. Both are gone:
 - Themes were a self-service design choice. Each customer now gets a design
   built for them.
 
-`components/event-theme-studio.tsx` was deleted. `lib/event-themes.ts` stays so
-that existing events, which store a `theme_config` value, keep their current
-look. New bespoke sites can ignore it.
+`components/event-theme-studio.tsx` was deleted. `lib/event-themes.ts` stays as
+the app-owned map from stored `theme_config.id` values to safe visual tokens;
+it does not expose a customer-facing theme selector. Three commissioned IDs
+also select the bespoke event-page compositions.
 
 ## Upload limits
 

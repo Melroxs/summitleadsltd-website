@@ -2,8 +2,11 @@ node_modules/
 .next/
 out/
 .next-dev/
+.next-dev-e2e/
 build/
 coverage/
+test-results/
+playwright-report/
 .env
 .env.*
 !.env.example

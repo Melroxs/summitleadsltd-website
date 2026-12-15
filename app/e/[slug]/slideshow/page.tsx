@@ -1,12 +1,35 @@
-import {notFound} from "next/navigation";
-import {EventSlideshow} from "@/components/event-slideshow";
-type Memory={id:string;contributor_name:string|null;message:string|null;media_kind:"photo"|"video"|"message";media_url:string|null};
-export const dynamic="force-dynamic";
-export default async function SlideshowPage({params}:{params:Promise<{slug:string}>}){
- const {slug}=await params,url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
- if(!url||!key)notFound();
- const response=await fetch(url+"/functions/v1/event-guest?slug="+encodeURIComponent(slug),{headers:{apikey:key},cache:"no-store"});
- if(!response.ok)notFound();
- const data=await response.json() as {event:{event_name:string};memories:Memory[]};
- return <EventSlideshow eventName={data.event.event_name} slug={slug} memories={data.memories}/>;
+import { notFound } from "next/navigation";
+import { EventSlideshow } from "@/components/event-slideshow";
+import { getPublicEvent } from "@/lib/event-data";
+import { getEventTheme } from "@/lib/event-themes";
+import "./slideshow.css";
+
+export const dynamic = "force-dynamic";
+
+ type Memory = {
+  id: string;
+  contributor_name: string | null;
+  message: string | null;
+  media_kind: "photo" | "video" | "message";
+  media_url: string | null;
+};
+
+type SlideshowResponse = {
+  event: { event_name: string; theme_config: unknown };
+  memories: Memory[];
+};
+
+export default async function SlideshowPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const data = await getPublicEvent<SlideshowResponse>(slug);
+  if (!data) notFound();
+
+  return (
+    <EventSlideshow
+      eventName={data.event.event_name}
+      slug={slug}
+      memories={data.memories}
+      theme={getEventTheme(data.event.theme_config)}
+    />
+  );
 }

@@ -37,5 +37,6 @@ export default defineConfig({
     { name: "moderation", testMatch: /moderation\.spec\.ts/ },
     { name: "public", testMatch: /public\.spec\.ts/ },
     { name: "mobile", testMatch: /mobile\.spec\.ts/, use: { ...devices["iPhone 13"] } },
+    { name: "preview", testMatch: /concept-preview\.spec\.ts/ },
   ],
 });

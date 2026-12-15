@@ -1,8 +1,13 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
 import { getEventTheme, eventThemeStyle } from "@/lib/event-themes";
 import { getPublicEvent } from "@/lib/event-data";
+import { getEventBookConceptFromTheme } from "@/lib/event-book-concepts";
+import { EventExperiencePublic } from "@/components/event-experience-public";
 import "./event-cover.css";
+import "./event-concepts.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -54,6 +59,10 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
 
   const event = data.event;
   const theme = getEventTheme(event.theme_config);
+  const concept = getEventBookConceptFromTheme(theme);
+  if (concept) {
+    return <EventExperiencePublic data={{ event, memories: data.memories, albums: data.albums || [] }} concept={concept} />;
+  }
   const dateLabel = event.event_date
     ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${event.event_date}T12:00:00Z`))
     : null;
@@ -64,8 +73,8 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
       <section className="event-public-hero">
         {event.cover_url ? <div className="event-cover-image">
           {isVideoCover(event.cover_url)
-            ? <video src={event.cover_url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
-            : <img src={event.cover_url} alt="" />}
+            ? <AmbientVideo src={event.cover_url} className="event-ambient-video" label="Event cover video" />
+            : <Image src={event.cover_url} alt="" width={1600} height={1000} unoptimized sizes="100vw" />}
         </div> : null}
         <div className="event-hero-content">
           <span className="event-eyebrow">{event.event_type.toUpperCase()} · A SHARED MEMORY COLLECTION</span>
@@ -85,8 +94,8 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
             <div className="contributor-album-cover">
               {album.cover_url
                 ? (isVideoCover(album.cover_url)
-                  ? <video src={album.cover_url} muted playsInline autoPlay loop preload="metadata" aria-hidden="true" />
-                  : <img src={album.cover_url} alt="" loading="lazy" />)
+                  ? <AmbientVideo src={album.cover_url} className="event-ambient-video" label={`${album.album_title} cover video`} />
+                  : <Image src={album.cover_url} alt="" width={1200} height={900} unoptimized loading="lazy" sizes="(max-width: 760px) 100vw, 33vw" />)
                 : <span>✦</span>}
               <small>{album.item_count} {album.item_count === 1 ? "MEMORY" : "MEMORIES"}</small>
             </div>
