@@ -80,3 +80,16 @@
 .event-book-concept-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:38px}.event-book-concept-links>a{display:flex;min-height:170px;flex-direction:column;justify-content:space-between;padding:22px;border:1px solid rgba(214,191,136,.24);background:linear-gradient(145deg,rgba(24,35,48,.95),rgba(9,14,22,.96));transition:transform .18s ease,border-color .18s ease,background .18s ease}.event-book-concept-links>a:hover{transform:translateY(-3px);border-color:rgba(214,191,136,.64);background:linear-gradient(145deg,#1b2938,#0c131d)}.event-book-concept-links span,.event-book-concept-links small{color:#aeb8c2;font:8px var(--font-mono);letter-spacing:.09em}.event-book-concept-links strong{color:#f4efe6;font:500 29px/1.05 var(--font-display)}.event-book-concept-links small{color:var(--gold)}.event-reveal{opacity:1;transform:none}.event-reveal[data-motion-ready="true"][data-state="hidden"]{opacity:0;transform:translateY(12px)}.event-reveal[data-motion-ready="true"][data-state="visible"]{animation:event-book-reveal .42s ease both}@keyframes event-book-reveal{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.event-book-page .button,.event-book-page .text-link{transition:transform .18s ease,color .18s ease,background-color .18s ease}.event-book-page .button:hover{transform:translateY(-2px)}
 @media(max-width:760px){.event-book-concept-links{grid-template-columns:1fr}.event-book-concept-links>a{min-height:140px}}
 @media(prefers-reduced-motion:reduce){.event-reveal[data-motion-ready="true"][data-state="hidden"],.event-reveal[data-motion-ready="true"][data-state="visible"]{opacity:1;transform:none;animation:none}.event-book-page .button:hover,.event-book-concept-links>a:hover{transform:none}.event-book-concept-links>a,.event-book-page .button,.event-book-page .text-link{transition:none}}
+
+
+/* Seasonal offer — limited to the Essential Memories entry package */
+.event-book-package--seasonal{position:relative;border-color:rgba(214,191,136,.72);background:linear-gradient(160deg,#172b28 0%,#101a27 46%,#101722 100%);box-shadow:0 18px 48px rgba(0,0,0,.2)}
+.event-book-seasonal-banner{display:flex;flex-direction:column;align-items:center;gap:5px;margin:-23px -23px 20px;padding:15px 12px 13px;border-bottom:1px solid rgba(214,191,136,.48);background:radial-gradient(ellipse at 50% 0%,rgba(214,191,136,.18),transparent 72%),linear-gradient(115deg,#17382f,#1b302d 55%,#382322);text-align:center}
+.event-book-seasonal-kicker{color:#e4c98e;font:9px var(--font-mono);letter-spacing:.14em}
+.event-book-seasonal-script{color:#fff5df;font:italic 500 24px/1.05 var(--font-display)}
+.event-book-seasonal-caption{color:#c9b98e;font:8px var(--font-mono);letter-spacing:.12em}
+.event-book-package-price--seasonal{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px}
+.event-book-package-price--seasonal .event-book-original-price{color:#9da8b0;font:500 17px var(--font-display);text-decoration-thickness:1px;text-decoration-color:#c9b98e}
+.event-book-package-price--seasonal strong{color:#f0d28e;font:600 38px var(--font-display)}
+.event-book-package-price--seasonal>span{flex-basis:100%;margin-top:-4px;color:#c8d2cc;font-size:11px;letter-spacing:.04em}
+@media(max-width:760px){.event-book-seasonal-banner{margin:-23px -23px 18px}.event-book-seasonal-script{font-size:23px}}
