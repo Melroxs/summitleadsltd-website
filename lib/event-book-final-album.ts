@@ -43,7 +43,7 @@ function extension(path: string, kind: string) {
 export async function writeFinalAlbumZip(
   media: FinalAlbumMedia[],
   eventName: string,
-  fileHandle: any,
+  fileHandle: { createWritable: () => Promise<WritableStream<Uint8Array>>; getFile: () => Promise<File> },
   onProgress: (message: string) => void,
 ) {
   const writable = await fileHandle.createWritable();
