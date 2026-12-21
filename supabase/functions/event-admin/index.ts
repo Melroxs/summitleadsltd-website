@@ -229,6 +229,14 @@ Deno.serve(async (req) => {
     if (objectError || !stored) return reply({ error: "The ZIP upload could not be verified. Please retry the upload." }, 409, origin);
     const fileSize = Number(stored.metadata?.size || 0);
     if (!fileSize || fileSize > 25 * 1024 ** 3) return reply({ error: "The final ZIP is empty or exceeds the archive storage limit." }, 413, origin);
+    const { count: approvedCount, error: approvedError } = await admin.from("memory_items")
+      .select("id", { count: "exact", head: true }).eq("event_id", eventId)
+      .eq("moderation_status", "approved").not("object_path", "is", null);
+    const { count: pendingCount, error: pendingError } = await admin.from("memory_items")
+      .select("id", { count: "exact", head: true }).eq("event_id", eventId).eq("moderation_status", "pending");
+    if (approvedError || pendingError || (pendingCount || 0) > 0 || (approvedCount || 0) !== assetCount) {
+      return reply({ error: "The approved media changed while the ZIP was being created. Review the event again and generate a fresh final album." }, 409, origin);
+    }
     const tokenHash = await sha256(token);
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await admin.from("event_final_albums").insert({
