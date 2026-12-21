@@ -45,7 +45,8 @@ export function EventBookDashboard() {
   const [adminEvents, setAdminEvents] = useState<AdminEvent[]>([]);
   const [moderatorAssignments, setModeratorAssignments] = useState<ModeratorAssignment[]>([]);
   const [newModeratorEmail, setNewModeratorEmail] = useState("");
-  const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");\n  const [selectedPackageCode, setSelectedPackageCode] = useState("essential");
+  const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");
+  const [selectedPackageCode, setSelectedPackageCode] = useState("essential");
   const selectedModeratorEventRef = useRef("");
 
   const api = useCallback(async (path: string, body?: Record<string, unknown>) => {
@@ -77,6 +78,7 @@ export function EventBookDashboard() {
         if (!selectedModeratorEventRef.current && eventResult.events?.length) {
           selectedModeratorEventRef.current = eventResult.events[0].id;
           setSelectedModeratorEvent(eventResult.events[0].id);
+          setSelectedPackageCode(eventResult.events[0].package_code || "essential");
           setSelectedPackageCode(eventResult.events[0].package_code || "essential");
         }
       } else {
