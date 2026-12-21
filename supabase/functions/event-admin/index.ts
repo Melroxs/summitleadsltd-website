@@ -44,15 +44,44 @@ Deno.serve(async (req) => {
   const user = authData?.user;
   if (authError || !user) return reply({ error: "Your session has expired. Please sign in again." }, 401, origin);
 
+  const normalizedEmail = (user.email || "").trim().toLowerCase();
+  async function isSummitAdmin(): Promise<boolean> {
+    if (!normalizedEmail) return false;
+    const { data } = await admin.from("event_book_admins").select("id").eq("admin_email", normalizedEmail).eq("active", true).maybeSingle();
+    return !!data;
+  }
+  async function eventAccess(eventId: string): Promise<"owner" | "moderator" | null> {
+    const { data: owned } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
+    if (owned) return "owner";
+    if (!normalizedEmail) return null;
+    const { data: assignment } = await admin.from("event_moderator_assignments").select("id")
+      .eq("event_id", eventId).eq("moderator_email", normalizedEmail).eq("active", true).maybeSingle();
+    return assignment ? "moderator" : null;
+  }
+
   const requestUrl = new URL(req.url);
   if (req.method === "GET") {
     const action = requestUrl.searchParams.get("action") || "list";
     if (action === "list") {
-      const { data, error } = await admin.from("events")
-        .select("id, slug, event_name, event_type, event_date, venue, status, guest_upload_enabled, theme_config, created_at")
+      const fields = "id, slug, event_name, event_type, event_date, venue, status, guest_upload_enabled, theme_config, created_at";
+      const { data: owned, error: ownerError } = await admin.from("events").select(fields)
         .eq("owner_id", user.id).order("created_at", { ascending: false });
-      if (error) return reply({ error: "Could not load your events." }, 500, origin);
-      const eventIds = (data || []).map((event) => event.id);
+      if (ownerError) return reply({ error: "Could not load your events." }, 500, origin);
+      const ownedIds = new Set((owned || []).map((event) => event.id));
+      const { data: assignments, error: assignmentError } = normalizedEmail
+        ? await admin.from("event_moderator_assignments").select("event_id").eq("moderator_email", normalizedEmail).eq("active", true)
+        : { data: [], error: null };
+      if (assignmentError) return reply({ error: "Could not load moderator assignments." }, 500, origin);
+      const assignedIds = [...new Set((assignments || []).map((item) => item.event_id).filter((id) => !ownedIds.has(id)))];
+      const { data: assigned, error: assignedError } = assignedIds.length
+        ? await admin.from("events").select(fields).in("id", assignedIds)
+        : { data: [], error: null };
+      if (assignedError) return reply({ error: "Could not load assigned events." }, 500, origin);
+      const allEvents = [
+        ...(owned || []).map((event) => ({ ...event, access_role: "owner" as const })),
+        ...(assigned || []).map((event) => ({ ...event, access_role: "moderator" as const })),
+      ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      const eventIds = allEvents.map((event) => event.id);
       const counts: Record<string, { pending: number; approved: number }> = {};
       if (eventIds.length) {
         const { data: items } = await admin.from("memory_items").select("event_id, moderation_status").in("event_id", eventIds);
@@ -62,12 +91,62 @@ Deno.serve(async (req) => {
           if (item.moderation_status === "approved") counts[item.event_id].approved++;
         }
       }
-      return reply({ events: (data || []).map((event) => ({ ...event, counts: counts[event.id] || { pending: 0, approved: 0 }, guest_url: `${guestBaseUrl(origin)}/e/${event.slug}` })) }, 200, origin);
+      return reply({ events: allEvents.map((event) => ({ ...event, counts: counts[event.id] || { pending: 0, approved: 0 }, guest_url: `${guestBaseUrl(origin)}/e/${event.slug}` })), is_admin: await isSummitAdmin() }, 200, origin);
+    }
+    if (action === "final_album_items") {
+      const eventId = requestUrl.searchParams.get("event_id") || "";
+      if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
+      const { data: event, error: eventError } = await admin.from("events")
+        .select("id, event_name, event_date, package_code, asset_limit, storage_limit_bytes")
+        .eq("id", eventId).maybeSingle();
+      if (eventError || !event) return reply({ error: "Could not load this event." }, 404, origin);
+      const { count: pendingCount, error: pendingError } = await admin.from("memory_items")
+        .select("id", { count: "exact", head: true }).eq("event_id", eventId).eq("moderation_status", "pending");
+      if (pendingError) return reply({ error: "Could not verify moderation status." }, 500, origin);
+      if ((pendingCount || 0) > 0) return reply({ error: `There are ${pendingCount} submissions still awaiting moderation. Finish reviewing them before generating the final album.` }, 409, origin);
+      const { data: items, error: itemError } = await admin.from("memory_items")
+        .select("id, contributor_name, media_kind, object_path, file_size_bytes, created_at, contributor_album_id")
+        .eq("event_id", eventId).eq("moderation_status", "approved").not("object_path", "is", null)
+        .order("created_at", { ascending: true });
+      if (itemError) return reply({ error: "Could not load approved media." }, 500, origin);
+      const albumIds = [...new Set((items || []).map((item) => item.contributor_album_id).filter(Boolean))];
+      const { data: albums } = albumIds.length
+        ? await admin.from("contributor_albums").select("id, album_title, first_name, last_name").in("id", albumIds)
+        : { data: [] };
+      const albumMap = new Map((albums || []).map((album) => [album.id, album]));
+      const signedMap = new Map<string, string>();
+      const paths = (items || []).map((item) => item.object_path).filter(Boolean) as string[];
+      for (let i = 0; i < paths.length; i += 100) {
+        const { data: signed, error: signedError } = await admin.storage.from("event-memories").createSignedUrls(paths.slice(i, i + 100), 3600);
+        if (signedError) return reply({ error: "Could not prepare secure media downloads." }, 500, origin);
+        for (const item of signed || []) if (item.path && item.signedUrl) signedMap.set(item.path, item.signedUrl);
+      }
+      const media = (items || []).filter((item) => item.object_path && signedMap.has(item.object_path)).map((item) => {
+        const album = item.contributor_album_id ? albumMap.get(item.contributor_album_id) : null;
+        return { id: item.id, media_kind: item.media_kind, object_path: item.object_path, file_size_bytes: item.file_size_bytes,
+          created_at: item.created_at, contributor_name: album ? [album.first_name, album.last_name].filter(Boolean).join(" ") : item.contributor_name,
+          album_title: album?.album_title || "Unsorted", signed_url: signedMap.get(item.object_path) };
+      });
+      return reply({ event, media, asset_count: media.length }, 200, origin);
+    }
+    if (action === "admin_events") {
+      if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
+      const { data, error } = await admin.from("events").select("id, event_name, slug, event_type, status, created_at, package_code, asset_limit, photo_limit, video_limit, storage_limit_bytes, hosting_days, uploaded_asset_count, uploaded_bytes").order("created_at", { ascending: false });
+      if (error) return reply({ error: "Could not load events for moderator assignment." }, 500, origin);
+      return reply({ events: data || [] }, 200, origin);
+    }
+    if (action === "admin_assignments") {
+      if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
+      const { data: assignments, error } = await admin.from("event_moderator_assignments").select("id, event_id, moderator_email, active, created_at").order("created_at", { ascending: false });
+      if (error) return reply({ error: "Could not load moderator assignments." }, 500, origin);
+      const ids = [...new Set((assignments || []).map((item) => item.event_id))];
+      const { data: events } = ids.length ? await admin.from("events").select("id, event_name, slug").in("id", ids) : { data: [], error: null };
+      const eventMap = new Map((events || []).map((event) => [event.id, event]));
+      return reply({ assignments: (assignments || []).map((item) => ({ ...item, event: eventMap.get(item.event_id) || null })) }, 200, origin);
     }
     if (action === "memories") {
       const eventId = requestUrl.searchParams.get("event_id") || "";
-      const { data: event } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
-      if (!event) return reply({ error: "Event not found." }, 404, origin);
+      if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
       const status = requestUrl.searchParams.get("status") || "pending";
       const pageSize = 100;
       const requestedOffset = Number.parseInt(requestUrl.searchParams.get("offset") || "0", 10);
@@ -109,6 +188,94 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405, origin);
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply({ error: "Invalid request body." }, 400, origin); }
+
+  if (body.action === "final_album_start") {
+    const eventId = String(body.event_id || "");
+    if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
+    const { data: event, error } = await admin.from("events").select("id").eq("id", eventId).maybeSingle();
+    if (error || !event) return reply({ error: "Event not found." }, 404, origin);
+    const { count: pendingCount } = await admin.from("memory_items").select("id", { count: "exact", head: true })
+      .eq("event_id", eventId).eq("moderation_status", "pending");
+    if ((pendingCount || 0) > 0) return reply({ error: "Finish moderating all submissions before generating the final album." }, 409, origin);
+    const objectPath = `${eventId}/${crypto.randomUUID()}.zip`;
+    const { data: signedUpload, error: signError } = await admin.storage.from("event-final-albums").createSignedUploadUrl(objectPath);
+    if (signError || !signedUpload?.token) return reply({ error: "Could not prepare the secure final-album upload. Check archive storage configuration." }, 500, origin);
+    return reply({ object_path: objectPath, upload_token: signedUpload.token, bucket: "event-final-albums" }, 200, origin);
+  }
+  if (body.action === "final_album_complete") {
+    const eventId = String(body.event_id || "");
+    const objectPath = String(body.object_path || "");
+    const token = String(body.download_token || "");
+    const assetCount = Number(body.asset_count || 0);
+    if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
+    if (!objectPath.startsWith(`${eventId}/`) || !objectPath.endsWith(".zip") || !/^[a-f0-9-]{36}$/i.test(token) ||
+        !Number.isInteger(assetCount) || assetCount < 0) return reply({ error: "Invalid final-album details." }, 400, origin);
+    const fileName = objectPath.split("/").pop()!;
+    const { data: objects, error: objectError } = await admin.storage.from("event-final-albums").list(eventId, { search: fileName });
+    const stored = (objects || []).find((item) => item.name === fileName);
+    if (objectError || !stored) return reply({ error: "The ZIP upload could not be verified. Please retry the upload." }, 409, origin);
+    const fileSize = Number(stored.metadata?.size || 0);
+    if (!fileSize || fileSize > 25 * 1024 ** 3) return reply({ error: "The final ZIP is empty or exceeds the archive storage limit." }, 413, origin);
+    const tokenHash = await sha256(token);
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await admin.from("event_final_albums").insert({
+      event_id: eventId, object_path: objectPath, token_hash: tokenHash,
+      asset_count: assetCount, file_size_bytes: fileSize, expires_at: expiresAt, generated_by: user.id,
+    }).select("id, asset_count, file_size_bytes, generated_at, expires_at").single();
+    if (error || !data) return reply({ error: "The ZIP was uploaded, but its 30-day download record could not be created." }, 500, origin);
+    return reply({ success: true, album: data, download_url: `${url}/functions/v1/event-album-download?token=${encodeURIComponent(token)}` }, 201, origin);
+  }
+
+  if (body.action === "set_package") {
+    if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
+    const eventId = String(body.event_id || "").trim();
+    const packageCode = String(body.package_code || "").trim();
+    const packages: Record<string, { assets: number; photos: number; videos: number; bytes: number; days: number }> = {
+      essential: { assets: 100, photos: 90, videos: 10, bytes: 2 * 1024 ** 3, days: 30 },
+      celebration: { assets: 500, photos: 450, videos: 50, bytes: 10 * 1024 ** 3, days: 90 },
+      premium: { assets: 1500, photos: 1400, videos: 100, bytes: 25 * 1024 ** 3, days: 180 },
+    };
+    const plan = packages[packageCode];
+    if (!eventId || !plan) return reply({ error: "Choose a supported package." }, 400, origin);
+    const { data: event, error: lookupError } = await admin.from("events")
+      .select("id, uploaded_asset_count, uploaded_photo_count, uploaded_video_count, uploaded_bytes")
+      .eq("id", eventId).maybeSingle();
+    if (lookupError || !event) return reply({ error: "Event not found." }, 404, origin);
+    if (event.uploaded_asset_count > plan.assets || event.uploaded_photo_count > plan.photos ||
+        event.uploaded_video_count > plan.videos || event.uploaded_bytes > plan.bytes) {
+      return reply({ error: "This package is smaller than the uploads already received. Choose a larger package or contact Summit Leads." }, 409, origin);
+    }
+    const { data, error } = await admin.from("events").update({
+      package_code: packageCode, asset_limit: plan.assets, photo_limit: plan.photos,
+      video_limit: plan.videos, storage_limit_bytes: plan.bytes, hosting_days: plan.days,
+    }).eq("id", eventId).select("id, package_code, asset_limit, photo_limit, video_limit, storage_limit_bytes, hosting_days, page_expires_at").single();
+    if (error || !data) return reply({ error: "Could not update the event package." }, 500, origin);
+    return reply({ success: true, event: data }, 200, origin);
+  }
+
+  if (body.action === "assign_moderator") {
+    if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
+    const eventId = String(body.event_id || "").trim();
+    const moderatorEmail = String(body.moderator_email || "").trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(moderatorEmail)) return reply({ error: "Enter a valid moderator email address." }, 400, origin);
+    const { data: event } = await admin.from("events").select("id").eq("id", eventId).maybeSingle();
+    if (!event) return reply({ error: "Choose a valid event." }, 400, origin);
+    const { data, error } = await admin.from("event_moderator_assignments").upsert(
+      { event_id: eventId, moderator_email: moderatorEmail, active: true, updated_at: new Date().toISOString() },
+      { onConflict: "event_id,moderator_email" },
+    ).select("id, event_id, moderator_email, active, created_at").single();
+    if (error || !data) return reply({ error: "Could not assign this moderator." }, 500, origin);
+    return reply({ success: true, assignment: data }, 201, origin);
+  }
+  if (body.action === "revoke_moderator") {
+    if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
+    const assignmentId = String(body.assignment_id || "").trim();
+    if (!assignmentId) return reply({ error: "Choose a moderator assignment to revoke." }, 400, origin);
+    const { data, error } = await admin.from("event_moderator_assignments").update({ active: false, updated_at: new Date().toISOString() })
+      .eq("id", assignmentId).select("id, event_id, moderator_email, active").single();
+    if (error || !data) return reply({ error: "Could not revoke this moderator assignment." }, 500, origin);
+    return reply({ success: true, assignment: data }, 200, origin);
+  }
 
   if (body.action === "update") {
     const eventId = String(body.event_id || "");
@@ -156,8 +323,7 @@ Deno.serve(async (req) => {
     const eventId = String(body.event_id || "");
     const albumTitle = String(body.album_title || "").trim().slice(0, 100);
     if (!albumTitle) return reply({ error: "Enter a title for the new album." }, 400, origin);
-    const { data: event } = await admin.from("events").select("id").eq("id", eventId).eq("owner_id", user.id).maybeSingle();
-    if (!event) return reply({ error: "Event not found." }, 404, origin);
+    if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
     const { data: album, error } = await admin.from("contributor_albums").insert({
       event_id: eventId, browser_token_hash: null, first_name: "Event", last_name: "Organiser", album_title: albumTitle,
     }).select("id, album_title, first_name, last_name").single();
@@ -174,8 +340,7 @@ Deno.serve(async (req) => {
     const { data: item } = await admin.from("memory_items").select("id, event_id, object_path")
       .eq("id", memoryId).maybeSingle();
     if (!item) return reply({ error: "Memory not found." }, 404, origin);
-    const { data: event } = await admin.from("events").select("id").eq("id", item.event_id).eq("owner_id", user.id).maybeSingle();
-    if (!event) return reply({ error: "Memory not found." }, 404, origin);
+    if (!await eventAccess(item.event_id)) return reply({ error: "Memory not found." }, 404, origin);
     const { data: album } = await admin.from("contributor_albums").select("id")
       .eq("id", targetAlbumId).eq("event_id", item.event_id).maybeSingle();
     if (!album) return reply({ error: "That album does not belong to this event. Refresh and choose another album." }, 400, origin);
