@@ -77,6 +77,7 @@ export function EventBookDashboard() {
         if (!selectedModeratorEventRef.current && eventResult.events?.length) {
           selectedModeratorEventRef.current = eventResult.events[0].id;
           setSelectedModeratorEvent(eventResult.events[0].id);
+          setSelectedPackageCode(eventResult.events[0].package_code || "essential");
         }
       } else {
         setAdminEvents([]);
@@ -340,7 +341,7 @@ export function EventBookDashboard() {
             <p className="event-dashboard-note">Authorize a moderator email for one specific Event Book page. Access is checked by the backend on each request. Use revoke to disable an assignment without deleting its record.</p>
             <form className="event-dashboard-form" onSubmit={assignModerator}>
               <label>Moderator email<input type="email" value={newModeratorEmail} onChange={event => setNewModeratorEmail(event.target.value)} required autoComplete="off" placeholder="moderator@example.com" /></label>
-              <label>Event landing page<select value={selectedModeratorEvent} onChange={event => { selectedModeratorEventRef.current = event.target.value; setSelectedModeratorEvent(event.target.value); }} required>
+              <label>Event landing page<select value={selectedModeratorEvent} onChange={event => { selectedModeratorEventRef.current = event.target.value; setSelectedModeratorEvent(event.target.value); setSelectedPackageCode(adminEvents.find(item => item.id === event.target.value)?.package_code || "essential"); }} required>
                 {adminEvents.map(item => <option key={item.id} value={item.id}>{item.event_name} · {item.status}</option>)}
               </select></label>
               <button className="event-dashboard-button" type="submit" disabled={busy || !selectedModeratorEvent}>{busy ? "SAVING…" : "ASSIGN MODERATOR ACCESS"} <span>↗</span></button>
