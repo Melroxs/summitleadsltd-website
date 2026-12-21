@@ -48,6 +48,11 @@ export function EventBookDashboard() {
   const [newModeratorEmail, setNewModeratorEmail] = useState("");
   const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");
   const [selectedPackageCode, setSelectedPackageCode] = useState("essential");
+  const [customAssetLimit, setCustomAssetLimit] = useState(3000);
+  const [customPhotoLimit, setCustomPhotoLimit] = useState(2700);
+  const [customVideoLimit, setCustomVideoLimit] = useState(300);
+  const [customStorageGb, setCustomStorageGb] = useState(50);
+  const [customHostingDays, setCustomHostingDays] = useState(180);
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [archiveProgress, setArchiveProgress] = useState("");
   const [finalAlbumUrl, setFinalAlbumUrl] = useState("");
@@ -164,7 +169,7 @@ export function EventBookDashboard() {
     if (!selectedModeratorEvent) { setError("Choose an event first."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
-      await api("", { action: "set_package", event_id: selectedModeratorEvent, package_code: selectedPackageCode });
+      await api("", { action: "set_package", event_id: selectedModeratorEvent, package_code: selectedPackageCode, asset_limit: customAssetLimit, photo_limit: customPhotoLimit, video_limit: customVideoLimit, storage_gb: customStorageGb, hosting_days: customHostingDays });
       await refreshEvents();
       setNotice("The event package, upload allowances, storage limit and hosting period have been updated.");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not update the event package."); }
@@ -444,7 +449,15 @@ export function EventBookDashboard() {
                   <option value="essential">Essential Memories · 100 assets · 2 GB · 30 days</option>
                   <option value="celebration">Celebration Experience · 500 assets · 10 GB · 90 days</option>
                   <option value="premium">Premium Event Experience · 1,500 assets · 25 GB · 180 days</option>
+                  <option value="schools_corporate">Schools &amp; Corporate · custom from 3,000 assets · 50 GB</option>
                 </select></label>
+                {selectedPackageCode === "schools_corporate" ? <div className="event-dashboard-form">
+                  <label>Total assets (minimum 3,000)<input type="number" min={3000} step={1} value={customAssetLimit} onChange={event => setCustomAssetLimit(Number(event.target.value))} /></label>
+                  <label>Photo allowance<input type="number" min={0} step={1} value={customPhotoLimit} onChange={event => setCustomPhotoLimit(Number(event.target.value))} /></label>
+                  <label>Video allowance<input type="number" min={0} step={1} value={customVideoLimit} onChange={event => setCustomVideoLimit(Number(event.target.value))} /></label>
+                  <label>Storage in GB (minimum 50)<input type="number" min={50} step={1} value={customStorageGb} onChange={event => setCustomStorageGb(Number(event.target.value))} /></label>
+                  <label>Hosting period in days<input type="number" min={1} step={1} value={customHostingDays} onChange={event => setCustomHostingDays(Number(event.target.value))} /></label>
+                </div> : null}
                 <button className="event-dashboard-button" type="submit" disabled={busy || !selectedModeratorEvent}>{busy ? "SAVING…" : "APPLY EVENT PACKAGE"} <span>↗</span></button>
               </form>
             </div>
