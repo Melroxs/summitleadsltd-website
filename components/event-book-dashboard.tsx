@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 type EventItem = {
   id: string; slug: string; event_name: string; event_type: string; event_date: string | null;
   venue: string | null; status: "draft" | "live" | "archived"; guest_upload_enabled: boolean;
-  guest_url: string; counts: { pending: number; approved: number };
+  guest_url: string; access_role: "owner" | "moderator"; counts: { pending: number; approved: number };
 };
 type MemoryItem = {
   id: string; contributor_name: string | null; album_title: string | null; contributor_album_id: string | null; message: string | null; media_kind: string;
@@ -227,14 +227,14 @@ export function EventBookDashboard() {
     <SiteHeader />
     <main className="event-dashboard-page">
       <div className="event-dashboard-inner">
-        <span className="event-dashboard-eyebrow">THE EVENT BOOK / ORGANISER PORTAL</span>
+        <span className="event-dashboard-eyebrow">THE EVENT BOOK / MODERATOR PORTAL</span>
         <h1>Your events.<br /><em>Your memories.</em></h1>
-        <p className="event-dashboard-intro">Your event is designed and built for you. Use this portal to share the guest link, review every contribution, file memories into albums and download the media.</p>
+        <p className="event-dashboard-intro">Summit Leads assigns moderators to specific events. Use this portal to review guest contributions, organise approved memories into albums and download media for the event you are assigned to.</p>
         {error ? <div className="event-dashboard-alert event-dashboard-error" role="alert">{error}</div> : null}
         {notice ? <div className="event-dashboard-alert" role="status">{notice}</div> : null}
         {checking ? <div className="event-dashboard-panel">Checking your secure session…</div> : null}
         {!checking && !session ? <section className="event-dashboard-panel event-login-panel">
-          <span className="event-dashboard-eyebrow">SECURE ORGANISER ACCESS</span>
+          <span className="event-dashboard-eyebrow">SECURE MODERATOR ACCESS</span>
           <h2>Sign in with your <em>email.</em></h2>
           {sent ? <div className="event-login-sent"><h3>Check your inbox.</h3><p>If <strong>{email}</strong> is a moderator account, a one-time sign-in link is on its way. Open it on this device to continue.</p><button type="button" onClick={() => setSent(false)}>USE A DIFFERENT EMAIL</button></div> :
             <form className="event-dashboard-form" onSubmit={signIn}>
@@ -248,21 +248,21 @@ export function EventBookDashboard() {
           <div className="event-dashboard-columns">
             <section className="event-dashboard-panel">
               <span className="event-dashboard-eyebrow">BESPOKE EVENT BOOKS</span><h2>Built for <em>one event.</em></h2>
-              <p className="event-dashboard-note">Every Event Book is designed, built and launched by Summit Leads for one event. Your event, guest link and albums are already in place. This portal is where you keep the collection in order.</p>
-              <p className="event-dashboard-note">Use the review panel to approve or reject submissions, create albums, move memories and download the media. If your event needs a change, contact Summit Leads.</p>
+              <p className="event-dashboard-note">Summit Leads assigns your access to specific event pages. You can review and organise contributions only for the events assigned to your email address.</p>
+              <p className="event-dashboard-note">Use the review panel to approve or reject submissions, create albums, move memories and download media. Event publishing, page configuration and moderator assignments remain managed by Summit Leads.</p>
             </section>
             <section>
               <div className="event-dashboard-list-heading"><div><span className="event-dashboard-eyebrow">YOUR COLLECTIONS</span><h2>Event <em>dashboard.</em></h2></div><span>{events.length} EVENTS</span></div>
               {events.length ? <div className="event-dashboard-list">{events.map(item => <article className="event-dashboard-card" key={item.id}>
-                <div className="event-card-top"><span className={`event-status event-status-${item.status}`}>{item.status}</span><span>{item.event_type}</span></div>
+                <div className="event-card-top"><span className={`event-status event-status-${item.status}`}>{item.status}</span><span>{item.event_type}</span><span>{item.access_role === "moderator" ? "MODERATOR ACCESS" : "OWNER ACCESS"}</span></div>
                 <h3>{item.event_name}</h3><p>{[item.event_date, item.venue].filter(Boolean).join(" · ") || "Date and venue not set"}</p>
                 <div className="event-card-stats"><span><b>{item.counts.pending}</b> awaiting review</span><span><b>{item.counts.approved}</b> approved</span></div>
                 {item.status === "live" ? <div className="event-qr"><Image src={`https://api.qrserver.com/v1/create-qr-code/?size=112x112&margin=8&data=${encodeURIComponent(item.guest_url)}`} alt={`QR code for ${item.event_name}`} width={112} height={112} unoptimized /><div><span className="event-dashboard-eyebrow">GUEST LINK</span><a href={item.guest_url} target="_blank" rel="noopener noreferrer">{item.guest_url.replace("https://","")}</a><button type="button" onClick={() => void copyLink(item.guest_url)}>COPY LINK ↗</button></div></div> : <p className="event-draft-hint">Publish to activate the guest page and QR code.</p>}
                 <div className="event-card-actions">
-                  <button type="button" disabled={busy} onClick={() => void updateEvent(item,{status:item.status === "live" ? "draft" : "live"})}>{item.status === "live" ? "UNPUBLISH" : "PUBLISH EVENT"}</button>
+                  {item.access_role === "owner" ? <button type="button" disabled={busy} onClick={() => void updateEvent(item,{status:item.status === "live" ? "draft" : "live"})}>{item.status === "live" ? "UNPUBLISH" : "PUBLISH EVENT"}</button> : null}
                   <button type="button" disabled={busy} onClick={() => void review(item)}>REVIEW ({item.counts.pending})</button>
-                  <button type="button" className="event-delete-button" disabled={busy} onClick={() => void deleteEvent(item)}>DELETE EVENT</button>
-                  {item.status === "live" ? <button type="button" disabled={busy} onClick={() => void updateEvent(item,{guest_upload_enabled:!item.guest_upload_enabled})}>{item.guest_upload_enabled ? "PAUSE UPLOADS" : "OPEN UPLOADS"}</button> : null}
+                  {item.access_role === "owner" ? <button type="button" className="event-delete-button" disabled={busy} onClick={() => void deleteEvent(item)}>DELETE EVENT</button> : null}
+                  {item.access_role === "owner" && item.status === "live" ? <button type="button" disabled={busy} onClick={() => void updateEvent(item,{guest_upload_enabled:!item.guest_upload_enabled})}>{item.guest_upload_enabled ? "PAUSE UPLOADS" : "OPEN UPLOADS"}</button> : null}
                 </div>
               </article>)}</div> : <div className="event-dashboard-empty">No events are linked to this account yet. Contact Summit Leads to have your Event Book set up.</div>}
             </section>
