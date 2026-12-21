@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
       const signedMap = new Map<string, string>();
       const paths = (items || []).map((item) => item.object_path).filter(Boolean) as string[];
       for (let i = 0; i < paths.length; i += 100) {
-        const { data: signed, error: signedError } = await admin.storage.from("event-memories").createSignedUrls(paths.slice(i, i + 100), 3600);
+        const { data: signed, error: signedError } = await admin.storage.from("event-memories").createSignedUrls(paths.slice(i, i + 100), 86400);
         if (signedError) return reply({ error: "Could not prepare secure media downloads." }, 500, origin);
         for (const item of signed || []) if (item.path && item.signedUrl) signedMap.set(item.path, item.signedUrl);
       }
@@ -189,6 +189,19 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply({ error: "Invalid request body." }, 400, origin); }
 
+  if (body.action === "final_album_refresh_link") {
+    const eventId = String(body.event_id || "");
+    if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
+    const { data: archive, error } = await admin.from("event_final_albums")
+      .select("id, expires_at").eq("event_id", eventId).gt("expires_at", new Date().toISOString())
+      .order("generated_at", { ascending: false }).limit(1).maybeSingle();
+    if (error || !archive) return reply({ error: "There is no active final album download for this event yet." }, 404, origin);
+    const token = crypto.randomUUID();
+    const { error: updateError } = await admin.from("event_final_albums")
+      .update({ token_hash: await sha256(token) }).eq("id", archive.id);
+    if (updateError) return reply({ error: "Could not refresh the download link." }, 500, origin);
+    return reply({ download_url: `${url}/functions/v1/event-album-download?token=${encodeURIComponent(token)}`, expires_at: archive.expires_at }, 200, origin);
+  }
   if (body.action === "final_album_start") {
     const eventId = String(body.event_id || "");
     if (!await eventAccess(eventId)) return reply({ error: "Event not found." }, 404, origin);
