@@ -297,6 +297,17 @@ export function EventBookDashboard() {
     finally { setBusy(false); }
   }
 
+  async function retrieveFinalAlbumLink() {
+    if (!selected) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await api("", { action: "final_album_refresh_link", event_id: selected.id });
+      setFinalAlbumUrl(result.download_url);
+      setNotice(`Your active final album link has been refreshed. It expires on ${new Date(result.expires_at).toLocaleDateString()}.`);
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not retrieve the final album link."); }
+    finally { setBusy(false); }
+  }
+
   async function generateFinalAlbum() {
     if (!selected || archiveBusy) return;
     const browserWithFilePicker = window as Window & {
@@ -478,6 +489,7 @@ export function EventBookDashboard() {
             <div className="event-dashboard-subsection">
               <span className="event-dashboard-eyebrow">FINAL DIGITAL ALBUM</span>
               <p className="event-dashboard-note">After every submission has been reviewed, create one ZIP containing approved original-quality photos and videos sorted into albums, an event index, contributor credits where available and an offline slideshow. The secure download link expires after 30 days.</p>
+              <button type="button" className="event-dashboard-button" disabled={busy || archiveBusy} onClick={() => void retrieveFinalAlbumLink()}>RETRIEVE ACTIVE DOWNLOAD LINK <span>↗</span></button>
               <button type="button" className="event-dashboard-button" disabled={busy || archiveBusy} onClick={() => void generateFinalAlbum()}>{archiveBusy ? "GENERATING FINAL ALBUM…" : "GENERATE FINAL DIGITAL ALBUM"} <span>↗</span></button>
               {archiveProgress ? <p className="event-dashboard-note" role="status">{archiveProgress}</p> : null}
               {finalAlbumUrl ? <p className="event-dashboard-note">Final album ready: <a href={finalAlbumUrl} target="_blank" rel="noopener noreferrer">Open 30-day download link ↗</a> · <button type="button" onClick={() => void copyLink(finalAlbumUrl)}>COPY LINK</button></p> : null}
