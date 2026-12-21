@@ -97,15 +97,22 @@ export function EventBookDashboard() {
     event.preventDefault();
     if (!client) return;
     setBusy(true); setError(""); setNotice("");
-    const { error: authError } = await client.auth.signInWithOtp({
-      email: email.trim(),
-      // New accounts are created by Summit Leads only. A stranger who enters an
-      // unknown email gets the same "check your inbox" message but no link.
-      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/event-book/dashboard` },
-    });
-    setBusy(false);
-    if (authError) setError(authError.message);
-    else setSent(true);
+    try {
+      const { error: authError } = await client.auth.signInWithOtp({
+        email: email.trim(),
+        // New accounts are created by Summit Leads only. A stranger who enters an
+        // unknown email gets the same "check your inbox" message but no link.
+        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/event-book/dashboard` },
+      });
+      if (authError) setError(authError.message);
+      else setSent(true);
+    } catch (err) {
+      // Supabase network failures can reject the request instead of returning
+      // an AuthError. Catch them so the form does not stay stuck in SENDING.
+      setError(err instanceof Error ? err.message : "Could not reach the sign-in service. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function updateEvent(item: EventItem, values: Record<string, unknown>) {
