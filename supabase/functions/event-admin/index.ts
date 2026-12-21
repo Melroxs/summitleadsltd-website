@@ -228,7 +228,7 @@ Deno.serve(async (req) => {
     const stored = (objects || []).find((item) => item.name === fileName);
     if (objectError || !stored) return reply({ error: "The ZIP upload could not be verified. Please retry the upload." }, 409, origin);
     const fileSize = Number(stored.metadata?.size || 0);
-    if (!fileSize || fileSize > 25 * 1024 ** 3) return reply({ error: "The final ZIP is empty or exceeds the archive storage limit." }, 413, origin);
+    if (!fileSize || fileSize > 50 * 1024 ** 3) return reply({ error: "The final ZIP is empty or exceeds the archive storage limit." }, 413, origin);
     const { count: approvedCount, error: approvedError } = await admin.from("memory_items")
       .select("id", { count: "exact", head: true }).eq("event_id", eventId)
       .eq("moderation_status", "approved").not("object_path", "is", null);
