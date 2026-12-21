@@ -20,5 +20,5 @@ Deno.serve(async (req: Request) => {
   const { data: signed, error: signError } = await admin.storage.from("event-final-albums")
     .createSignedUrl(data.object_path, Math.min(300, remaining), { download: true });
   if (signError || !signed?.signedUrl) return new Response("The final album is temporarily unavailable. Contact Summit Leads.", { status: 503 });
-  return Response.redirect(signed.signedUrl, 302);
+  return new Response(null, { status: 302, headers: { Location: signed.signedUrl, "Cache-Control": "no-store" } });
 });
