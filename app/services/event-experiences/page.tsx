@@ -7,10 +7,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SectionKicker } from "@/components/section-kicker";
 
 const packages = [
-  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R499", note: "For intimate celebrations", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery setup"] },
-  { name: "Celebration Experience", price: "R2,500", note: "For weddings and milestone events", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
-  { name: "Premium Event Experience", price: "R4,500", note: "For a more immersive event", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
-  { name: "Schools & Corporate", price: "From R5,500", note: "For larger guest communities", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Event-specific delivery plan"] },
+  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R499", note: "For intimate celebrations", allowance: "100 assets · 90 photos + 10 videos", storage: "2 GB storage", hosting: "30 days of event-page hosting", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery", "Moderated final digital album + slideshow package"] },
+  { name: "Celebration Experience", price: "R2,500", note: "For weddings and milestone events", allowance: "500 assets · 450 photos + 50 videos", storage: "10 GB storage", hosting: "90 days of event-page hosting", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
+  { name: "Premium Event Experience", price: "R4,500", note: "For a more immersive event", allowance: "1,500 assets · 1,400 photos + 100 videos", storage: "25 GB storage", hosting: "180 days of event-page hosting", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
+  { name: "Schools & Corporate", price: "From R5,500", note: "For larger guest communities", allowance: "Custom · starts at 3,000 assets", storage: "Custom · starts at 50 GB", hosting: "Custom hosting period", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Final digital album and slideshow scope agreed per event"] },
 ];
 
 const steps = [
@@ -90,11 +90,12 @@ export default function EventExperiencesPage() {
                 {i === 0 && <div className="event-book-seasonal-banner"><span className="event-book-christmas-bow" aria-hidden="true"><span className="event-book-bow-loop event-book-bow-loop--left" /><span className="event-book-bow-loop event-book-bow-loop--right" /><span className="event-book-bow-knot" /></span><span className="event-book-seasonal-kicker">✦ CHRISTMAS &amp; NEW YEAR SPECIAL ✦</span><span className="event-book-seasonal-script">A little festive magic</span><span className="event-book-seasonal-caption">LIMITED-TIME INTRODUCTORY OFFER</span></div>}
                 <span className="event-book-package-note">{p.note}</span>
                 <h3>{p.name}</h3>
+                <div className="event-book-package-specs"><span>{p.allowance}</span><span>{p.storage}</span><span>{p.hosting}</span><span>50 MB maximum per file</span></div>
                 {p.seasonalPrice ? <div className="event-book-package-price event-book-package-price--seasonal"><s className="event-book-original-price">{p.price}</s><strong>{p.seasonalPrice}</strong><span>Festive season price</span></div> : <strong>{p.price}</strong>}
                 <ul>{p.items.map(item => <li key={item}>{item}</li>)}</ul>
                 <Link href="/contact?service=Event%20Memory%20Experience">ENQUIRE ABOUT THIS PACKAGE ↗</Link>
               </article>)}</div>
-            <p className="event-book-pricing-note">Prices are indicative introductory rates, not a fixed quote. Print production, travel, on-site staffing, extended hosting, large-volume video storage and specialist integrations may be quoted separately. Upload limits, moderation arrangements, retention period and deliverables are agreed in writing before booking.</p>
+            <div className="event-book-pricing-note"><p>Every package includes moderation before content appears in the public gallery or final keepsake. Photos and videos both count toward the asset allowance. Pending and rejected submissions count toward the upload and storage limits; this protects the event allocation while moderation is in progress. Uploads pause automatically when an event reaches its package limit.</p><p>After moderation is complete, the final digital album is prepared from approved assets only: original-quality photos and videos organised into their event albums, an event index, contributor credits where available, and an offline slideshow package. The complete collection is supplied as one downloadable ZIP. The final ZIP download link remains available for 30 days after it is generated. Event-page hosting runs from the event date. Extended hosting, archive retention, extra assets and storage can be quoted separately.</p><p>Prices are indicative introductory rates, not a fixed quote. Print production, travel, on-site staffing, large-volume video storage and specialist integrations may be quoted separately. Schools &amp; Corporate packages are custom-scoped.</p></div>
           </div>
         </section>
 
