@@ -235,7 +235,19 @@ Deno.serve(async (req) => {
       celebration: { assets: 500, photos: 450, videos: 50, bytes: 10 * 1024 ** 3, days: 90 },
       premium: { assets: 1500, photos: 1400, videos: 100, bytes: 25 * 1024 ** 3, days: 180 },
     };
-    const plan = packages[packageCode];
+    let plan = packages[packageCode];
+    if (packageCode === "schools_corporate") {
+      const assets = Number(body.asset_limit);
+      const photos = Number(body.photo_limit);
+      const videos = Number(body.video_limit);
+      const storageGb = Number(body.storage_gb);
+      const days = Number(body.hosting_days);
+      if (![assets, photos, videos, storageGb, days].every(Number.isInteger) ||
+          assets < 3000 || photos < 0 || videos < 0 || photos + videos > assets || storageGb < 50 || days < 1) {
+        return reply({ error: "Schools & Corporate starts at 3,000 assets, 50 GB and a custom hosting period. Enter valid photo, video, storage and hosting values." }, 400, origin);
+      }
+      plan = { assets, photos, videos, bytes: storageGb * 1024 ** 3, days };
+    }
     if (!eventId || !plan) return reply({ error: "Choose a supported package." }, 400, origin);
     const { data: event, error: lookupError } = await admin.from("events")
       .select("id, uploaded_asset_count, uploaded_photo_count, uploaded_video_count, uploaded_bytes")
