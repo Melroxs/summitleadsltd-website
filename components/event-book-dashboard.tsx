@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Image from "next/image";
 import { createBrowserClient } from "@supabase/ssr";
 import type { Session } from "@supabase/supabase-js";
+import { writeFinalAlbumZip, type FinalAlbumMedia } from "@/lib/event-book-final-album";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -47,6 +48,9 @@ export function EventBookDashboard() {
   const [newModeratorEmail, setNewModeratorEmail] = useState("");
   const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");
   const [selectedPackageCode, setSelectedPackageCode] = useState("essential");
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const [archiveProgress, setArchiveProgress] = useState("");
+  const [finalAlbumUrl, setFinalAlbumUrl] = useState("");
   const selectedModeratorEventRef = useRef("");
 
   const api = useCallback(async (path: string, body?: Record<string, unknown>) => {
@@ -78,7 +82,6 @@ export function EventBookDashboard() {
         if (!selectedModeratorEventRef.current && eventResult.events?.length) {
           selectedModeratorEventRef.current = eventResult.events[0].id;
           setSelectedModeratorEvent(eventResult.events[0].id);
-          setSelectedPackageCode(eventResult.events[0].package_code || "essential");
           setSelectedPackageCode(eventResult.events[0].package_code || "essential");
         }
       } else {
@@ -289,6 +292,88 @@ export function EventBookDashboard() {
     finally { setBusy(false); }
   }
 
+  async function generateFinalAlbum() {
+    if (!selected || archiveBusy) return;
+    const picker = (window as any).showSaveFilePicker as undefined | ((options: unknown) => Promise<any>);
+    if (!picker) { setError("Final ZIP generation requires desktop Chrome or Edge with file-save access enabled."); return; }
+    setArchiveBusy(true); setError(""); setNotice(""); setFinalAlbumUrl("");
+    let archivePath = "";
+    try {
+      setArchiveProgress("Checking moderation and preparing approved media…");
+      const prepared = await api(`?action=final_album_items&event_id=${encodeURIComponent(selected.id)}`);
+      const media = prepared.media as FinalAlbumMedia[];
+      if (!media.length) throw new Error("There are no approved photo or video files to package yet.");
+      const handle = await picker({
+        suggestedName: `${selected.event_name.replace(/[^a-z0-9 -]/gi, "").trim().replace(/\s+/g, "-") || "Event"}-final-digital-album.zip`,
+        types: [{ description: "ZIP archive", accept: { "application/zip": [".zip"] } }],
+      });
+      setArchiveProgress("Creating the ZIP64 album on your computer…");
+      const archiveFile = await writeFinalAlbumZip(media, selected.event_name, handle, setArchiveProgress);
+      if (!archiveFile.size) throw new Error("The ZIP file is empty.");
+      setArchiveProgress("Preparing secure archive upload…");
+      const upload = await api("", { action: "final_album_start", event_id: selected.id });
+      archivePath = upload.object_path;
+      const projectRef = new URL(url!).hostname.split(".")[0];
+      const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
+      const encodeMeta = (value: string) => btoa(unescape(encodeURIComponent(value)));
+      const metadata = [
+        ["bucketName", "event-final-albums"],
+        ["objectName", upload.object_path],
+        ["contentType", "application/zip"],
+        ["cacheControl", "3600"],
+      ].map(([name, value]) => `${name} ${encodeMeta(value)}`).join(",");
+      const headers = {
+        "Tus-Resumable": "1.0.0",
+        "Upload-Length": String(archiveFile.size),
+        "Upload-Metadata": metadata,
+        "x-signature": upload.upload_token,
+        "apikey": key!,
+        "Authorization": `Bearer ${sessionRef.current?.access_token}`,
+      };
+      const created = await fetch(endpoint, { method: "POST", headers });
+      if (created.status !== 201) throw new Error(`Could not start the resumable archive upload (HTTP ${created.status}).`);
+      const location = created.headers.get("Location");
+      if (!location) throw new Error("Storage did not return a resumable upload location.");
+      const uploadUrl = new URL(location, endpoint).toString();
+      let offset = 0;
+      while (offset < archiveFile.size) {
+        const chunk = archiveFile.slice(offset, Math.min(offset + 6 * 1024 * 1024, archiveFile.size));
+        setArchiveProgress(`Uploading final ZIP: ${Math.round(offset / archiveFile.size * 100)}%…`);
+        const patch = await fetch(uploadUrl, {
+          method: "PATCH",
+          headers: {
+            "Tus-Resumable": "1.0.0",
+            "Upload-Offset": String(offset),
+            "Content-Type": "application/offset+octet-stream",
+            "x-signature": upload.upload_token,
+            "apikey": key!,
+            "Authorization": `Bearer ${sessionRef.current?.access_token}`,
+          },
+          body: chunk,
+        });
+        if (patch.status !== 204) throw new Error(`Archive upload paused at ${Math.round(offset / archiveFile.size * 100)}% (HTTP ${patch.status}). The approved files are safe; retry final album generation.`);
+        offset = Number(patch.headers.get("Upload-Offset") || offset + chunk.size);
+      }
+      setArchiveProgress("Creating your 30-day private download link…");
+      const downloadToken = crypto.randomUUID();
+      const completed = await api("", {
+        action: "final_album_complete",
+        event_id: selected.id,
+        object_path: upload.object_path,
+        download_token: downloadToken,
+        asset_count: media.length,
+      });
+      setFinalAlbumUrl(completed.download_url);
+      setArchiveProgress("");
+      setNotice(`Final digital album created with ${media.length} approved assets. The private download link expires in 30 days.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not generate the final digital album.");
+      setArchiveProgress("");
+    } finally {
+      setArchiveBusy(false);
+    }
+  }
+
   async function copyLink(value: string) {
     try { await navigator.clipboard.writeText(value); setNotice("Guest link copied."); }
     catch { setNotice(value); }
@@ -373,6 +458,13 @@ export function EventBookDashboard() {
           </section> : null}
           {selected ? <section className="event-dashboard-panel event-review-panel">
             <div className="event-review-heading"><div><span className="event-dashboard-eyebrow">MODERATION & ALBUM MANAGEMENT</span><h2>{selected.event_name} <em>submissions.</em></h2></div><button type="button" onClick={() => {setSelected(null);setMemories([]);}}>CLOSE ×</button></div>
+            <div className="event-dashboard-subsection">
+              <span className="event-dashboard-eyebrow">FINAL DIGITAL ALBUM</span>
+              <p className="event-dashboard-note">After every submission has been reviewed, create one ZIP containing approved original-quality photos and videos sorted into albums, an event index, contributor credits where available and an offline slideshow. The secure download link expires after 30 days.</p>
+              <button type="button" className="event-dashboard-button" disabled={busy || archiveBusy} onClick={() => void generateFinalAlbum()}>{archiveBusy ? "GENERATING FINAL ALBUM…" : "GENERATE FINAL DIGITAL ALBUM"} <span>↗</span></button>
+              {archiveProgress ? <p className="event-dashboard-note" role="status">{archiveProgress}</p> : null}
+              {finalAlbumUrl ? <p className="event-dashboard-note">Final album ready: <a href={finalAlbumUrl} target="_blank" rel="noopener noreferrer">Open 30-day download link ↗</a> · <button type="button" onClick={() => void copyLink(finalAlbumUrl)}>COPY LINK</button></p> : null}
+            </div>
             {busy && !memories.length ? <p>Loading…</p> : memories.length ? <><div className="event-review-grid">{memories.map(memory => <article className={`event-review-card${memory.moderation_status === "rejected" ? " is-rejected" : ""}`} key={memory.id}>
               {memory.media_url && memory.media_kind === "photo" ? <Image src={memory.media_url} alt="Guest submission" width={1200} height={900} unoptimized sizes="(max-width: 760px) 100vw, 33vw" /> : null}
               {memory.media_url && memory.media_kind === "video" ? <video src={memory.media_url} controls playsInline /> : null}
