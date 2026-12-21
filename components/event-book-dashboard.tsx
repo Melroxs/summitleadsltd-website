@@ -320,14 +320,17 @@ export function EventBookDashboard() {
     if (!picker) { setError("Final ZIP generation requires desktop Chrome or Edge with file-save access enabled."); return; }
     setArchiveBusy(true); setError(""); setNotice(""); setFinalAlbumUrl("");
     try {
+      // Open the save picker immediately inside the click gesture; browsers
+      // can discard transient user activation after an awaited network call.
+      const handlePromise = picker({
+        suggestedName: `${selected.event_name.replace(/[^a-z0-9 -]/gi, "").trim().replace(/\s+/g, "-") || "Event"}-final-digital-album.zip`,
+        types: [{ description: "ZIP archive", accept: { "application/zip": [".zip"] } }],
+      });
+      const handle = await handlePromise;
       setArchiveProgress("Checking moderation and preparing approved media…");
       const prepared = await api(`?action=final_album_items&event_id=${encodeURIComponent(selected.id)}`);
       const media = prepared.media as FinalAlbumMedia[];
       if (!media.length) throw new Error("There are no approved photo or video files to package yet.");
-      const handle = await picker({
-        suggestedName: `${selected.event_name.replace(/[^a-z0-9 -]/gi, "").trim().replace(/\s+/g, "-") || "Event"}-final-digital-album.zip`,
-        types: [{ description: "ZIP archive", accept: { "application/zip": [".zip"] } }],
-      });
       setArchiveProgress("Creating the ZIP64 album on your computer…");
       const archiveFile = await writeFinalAlbumZip(media, selected.event_name, handle, setArchiveProgress);
       if (!archiveFile.size) throw new Error("The ZIP file is empty.");
