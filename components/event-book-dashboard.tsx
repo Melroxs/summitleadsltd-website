@@ -17,7 +17,7 @@ type MemoryItem = {
   media_url: string | null; moderation_status: "pending" | "approved" | "rejected";
 };
 type AlbumItem = { id: string; album_title: string; first_name: string; last_name: string };
-type AdminEvent = { id: string; event_name: string; slug: string; event_type: string; status: string };
+type AdminEvent = { id: string; event_name: string; slug: string; event_type: string; status: string; package_code: string; asset_limit: number; photo_limit: number; video_limit: number; storage_limit_bytes: number; hosting_days: number };
 type ModeratorAssignment = { id: string; event_id: string; moderator_email: string; active: boolean; created_at: string; event: { id: string; event_name: string; slug: string } | null };
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -45,7 +45,7 @@ export function EventBookDashboard() {
   const [adminEvents, setAdminEvents] = useState<AdminEvent[]>([]);
   const [moderatorAssignments, setModeratorAssignments] = useState<ModeratorAssignment[]>([]);
   const [newModeratorEmail, setNewModeratorEmail] = useState("");
-  const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");
+  const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");\n  const [selectedPackageCode, setSelectedPackageCode] = useState("essential");
   const selectedModeratorEventRef = useRef("");
 
   const api = useCallback(async (path: string, body?: Record<string, unknown>) => {
@@ -150,6 +150,18 @@ export function EventBookDashboard() {
       await refreshEvents();
       setNotice(`Moderator access assigned to ${moderatorEmail} for the selected event.`);
     } catch (err) { setError(err instanceof Error ? err.message : "Could not assign moderator access."); }
+    finally { setBusy(false); }
+  }
+
+  async function assignPackage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedModeratorEvent) { setError("Choose an event first."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await api("", { action: "set_package", event_id: selectedModeratorEvent, package_code: selectedPackageCode });
+      await refreshEvents();
+      setNotice("The event package, upload allowances, storage limit and hosting period have been updated.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not update the event package."); }
     finally { setBusy(false); }
   }
 
@@ -333,6 +345,21 @@ export function EventBookDashboard() {
               </select></label>
               <button className="event-dashboard-button" type="submit" disabled={busy || !selectedModeratorEvent}>{busy ? "SAVING…" : "ASSIGN MODERATOR ACCESS"} <span>↗</span></button>
             </form>
+            <div className="event-dashboard-subsection">
+              <span className="event-dashboard-eyebrow">PACKAGE & UPLOAD ALLOWANCES</span>
+              <p className="event-dashboard-note">Assign the purchased package to an event. The backend enforces its photo, video, total asset and storage limits, and calculates page expiry from the event date.</p>
+              <form className="event-dashboard-form" onSubmit={assignPackage}>
+                <label>Event<select value={selectedModeratorEvent} onChange={event => { selectedModeratorEventRef.current = event.target.value; setSelectedModeratorEvent(event.target.value); }} required>
+                  {adminEvents.map(item => <option key={item.id} value={item.id}>{item.event_name} · {item.package_code || "essential"}</option>)}
+                </select></label>
+                <label>Package<select value={selectedPackageCode} onChange={event => setSelectedPackageCode(event.target.value)}>
+                  <option value="essential">Essential Memories · 100 assets · 2 GB · 30 days</option>
+                  <option value="celebration">Celebration Experience · 500 assets · 10 GB · 90 days</option>
+                  <option value="premium">Premium Event Experience · 1,500 assets · 25 GB · 180 days</option>
+                </select></label>
+                <button className="event-dashboard-button" type="submit" disabled={busy || !selectedModeratorEvent}>{busy ? "SAVING…" : "APPLY EVENT PACKAGE"} <span>↗</span></button>
+              </form>
+            </div>
             <div className="event-dashboard-list" style={{marginTop:24}}>
               {moderatorAssignments.length ? moderatorAssignments.map(assignment => <article className="event-dashboard-card" key={assignment.id}>
                 <div className="event-card-top"><span>{assignment.active ? "ACTIVE ACCESS" : "REVOKED"}</span><span>{assignment.event?.slug || "Event unavailable"}</span></div>
