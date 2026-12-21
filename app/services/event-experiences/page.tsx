@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SectionKicker } from "@/components/section-kicker";
 
 const packages = [
-  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R299", note: "For intimate celebrations", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery setup"] },
+  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R499", note: "For intimate celebrations", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery setup"] },
   { name: "Celebration Experience", price: "R2,500", note: "For weddings and milestone events", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
   { name: "Premium Event Experience", price: "R4,500", note: "For a more immersive event", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
   { name: "Schools & Corporate", price: "From R5,500", note: "For larger guest communities", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Event-specific delivery plan"] },
