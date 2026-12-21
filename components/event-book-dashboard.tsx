@@ -299,10 +299,15 @@ export function EventBookDashboard() {
 
   async function generateFinalAlbum() {
     if (!selected || archiveBusy) return;
-    const picker = (window as any).showSaveFilePicker as undefined | ((options: unknown) => Promise<any>);
+    const browserWithFilePicker = window as Window & {
+      showSaveFilePicker?: (options: {
+        suggestedName: string;
+        types: { description: string; accept: Record<string, string[]> }[];
+      }) => Promise<{ createWritable: () => Promise<WritableStream<Uint8Array>>; getFile: () => Promise<File> }>;
+    };
+    const picker = browserWithFilePicker.showSaveFilePicker;
     if (!picker) { setError("Final ZIP generation requires desktop Chrome or Edge with file-save access enabled."); return; }
     setArchiveBusy(true); setError(""); setNotice(""); setFinalAlbumUrl("");
-    let archivePath = "";
     try {
       setArchiveProgress("Checking moderation and preparing approved media…");
       const prepared = await api(`?action=final_album_items&event_id=${encodeURIComponent(selected.id)}`);
@@ -317,7 +322,6 @@ export function EventBookDashboard() {
       if (!archiveFile.size) throw new Error("The ZIP file is empty.");
       setArchiveProgress("Preparing secure archive upload…");
       const upload = await api("", { action: "final_album_start", event_id: selected.id });
-      archivePath = upload.object_path;
       const projectRef = new URL(url!).hostname.split(".")[0];
       const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
       const encodeMeta = (value: string) => btoa(unescape(encodeURIComponent(value)));
