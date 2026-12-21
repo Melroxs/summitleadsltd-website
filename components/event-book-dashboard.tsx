@@ -17,6 +17,8 @@ type MemoryItem = {
   media_url: string | null; moderation_status: "pending" | "approved" | "rejected";
 };
 type AlbumItem = { id: string; album_title: string; first_name: string; last_name: string };
+type AdminEvent = { id: string; event_name: string; slug: string; event_type: string; status: string };
+type ModeratorAssignment = { id: string; event_id: string; moderator_email: string; active: boolean; created_at: string; event: { id: string; event_name: string; slug: string } | null };
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -39,6 +41,11 @@ export function EventBookDashboard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminEvents, setAdminEvents] = useState<AdminEvent[]>([]);
+  const [moderatorAssignments, setModeratorAssignments] = useState<ModeratorAssignment[]>([]);
+  const [newModeratorEmail, setNewModeratorEmail] = useState("");
+  const [selectedModeratorEvent, setSelectedModeratorEvent] = useState("");
 
   const api = useCallback(async (path: string, body?: Record<string, unknown>) => {
     const active = sessionRef.current;
@@ -58,6 +65,19 @@ export function EventBookDashboard() {
     try {
       const result = await api("?action=list");
       setEvents(result.events || []);
+      setIsAdmin(Boolean(result.is_admin));
+      if (result.is_admin) {
+        const [eventResult, assignmentResult] = await Promise.all([
+          api("?action=admin_events"),
+          api("?action=admin_assignments"),
+        ]);
+        setAdminEvents(eventResult.events || []);
+        setModeratorAssignments(assignmentResult.assignments || []);
+        if (!selectedModeratorEvent && eventResult.events?.length) setSelectedModeratorEvent(eventResult.events[0].id);
+      } else {
+        setAdminEvents([]);
+        setModeratorAssignments([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load events.");
     }
@@ -113,6 +133,31 @@ export function EventBookDashboard() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function assignModerator(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const moderatorEmail = newModeratorEmail.trim().toLowerCase();
+    if (!moderatorEmail || !selectedModeratorEvent) { setError("Enter a moderator email and choose an event."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await api("", { action: "assign_moderator", event_id: selectedModeratorEvent, moderator_email: moderatorEmail });
+      setNewModeratorEmail("");
+      await refreshEvents();
+      setNotice(`Moderator access assigned to ${moderatorEmail} for the selected event.`);
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not assign moderator access."); }
+    finally { setBusy(false); }
+  }
+
+  async function revokeModerator(assignment: ModeratorAssignment) {
+    if (!window.confirm(`Revoke ${assignment.moderator_email}'s access to ${assignment.event?.event_name || "this event"}?`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await api("", { action: "revoke_moderator", assignment_id: assignment.id });
+      await refreshEvents();
+      setNotice("Moderator access has been revoked.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not revoke moderator access."); }
+    finally { setBusy(false); }
   }
 
   async function updateEvent(item: EventItem, values: Record<string, unknown>) {
@@ -274,6 +319,24 @@ export function EventBookDashboard() {
               </article>)}</div> : <div className="event-dashboard-empty">No events are linked to this account yet. Contact Summit Leads to have your Event Book set up.</div>}
             </section>
           </div>
+          {isAdmin ? <section className="event-dashboard-panel event-review-panel event-moderator-admin-panel">
+            <div className="event-review-heading"><div><span className="event-dashboard-eyebrow">SUMMIT LEADS / INTERNAL ADMIN</span><h2>Moderator <em>access.</em></h2></div><span>ADMIN ONLY</span></div>
+            <p className="event-dashboard-note">Authorize a moderator email for one specific Event Book page. Access is checked by the backend on each request. Use revoke to disable an assignment without deleting its record.</p>
+            <form className="event-dashboard-form" onSubmit={assignModerator}>
+              <label>Moderator email<input type="email" value={newModeratorEmail} onChange={event => setNewModeratorEmail(event.target.value)} required autoComplete="off" placeholder="moderator@example.com" /></label>
+              <label>Event landing page<select value={selectedModeratorEvent} onChange={event => setSelectedModeratorEvent(event.target.value)} required>
+                {adminEvents.map(item => <option key={item.id} value={item.id}>{item.event_name} · {item.status}</option>)}
+              </select></label>
+              <button className="event-dashboard-button" type="submit" disabled={busy || !selectedModeratorEvent}>{busy ? "SAVING…" : "ASSIGN MODERATOR ACCESS"} <span>↗</span></button>
+            </form>
+            <div className="event-dashboard-list" style={{marginTop:24}}>
+              {moderatorAssignments.length ? moderatorAssignments.map(assignment => <article className="event-dashboard-card" key={assignment.id}>
+                <div className="event-card-top"><span>{assignment.active ? "ACTIVE ACCESS" : "REVOKED"}</span><span>{assignment.event?.slug || "Event unavailable"}</span></div>
+                <h3>{assignment.moderator_email}</h3><p>{assignment.event?.event_name || assignment.event_id}</p>
+                {assignment.active ? <div className="event-card-actions"><button type="button" disabled={busy} onClick={() => void revokeModerator(assignment)}>REVOKE ACCESS</button></div> : null}
+              </article>) : <div className="event-dashboard-empty">No moderator assignments have been created yet.</div>}
+            </div>
+          </section> : null}
           {selected ? <section className="event-dashboard-panel event-review-panel">
             <div className="event-review-heading"><div><span className="event-dashboard-eyebrow">MODERATION & ALBUM MANAGEMENT</span><h2>{selected.event_name} <em>submissions.</em></h2></div><button type="button" onClick={() => {setSelected(null);setMemories([]);}}>CLOSE ×</button></div>
             {busy && !memories.length ? <p>Loading…</p> : memories.length ? <><div className="event-review-grid">{memories.map(memory => <article className={`event-review-card${memory.moderation_status === "rejected" ? " is-rejected" : ""}`} key={memory.id}>
