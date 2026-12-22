@@ -3,7 +3,7 @@ import Image from "next/image";
 import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
 import { GrandCelebrationInvitation } from "@/components/grand-celebration-invitation";
-import type { EventBookConcept } from "@/lib/event-book-concepts";
+import { getConceptAlbumPreviews, type EventBookConcept } from "@/lib/event-book-concepts";
 
 type PublicMemory = {
   id: string;
@@ -102,6 +102,7 @@ function GuestContribution({ event, concept }: { event: PublicEvent; concept: Ev
 
 export function EventExperiencePublic({ data, concept }: { data: EventExperienceData; concept: EventBookConcept }) {
   const { event, albums, memories } = data;
+  const albumPreviewByTitle = new Map(getConceptAlbumPreviews(concept).map((preview) => [preview.title, preview]));
   const image = <Media url={event.cover_url || (concept.id === "grand-celebration" ? concept.hero : null)} alt={`${event.event_name} event cover`} priority />;
   const details = <div className="live-event-meta"><EventDate date={event.event_date} />{event.venue ? <span>{event.venue}</span> : null}</div>;
   const intro = event.welcome_message || "A shared collection of the photographs, films and words that make this gathering yours.";
@@ -151,7 +152,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
             <div className="grand-live-story-heading"><p className="grand-live-eyebrow">AMELIA &amp; JAMES</p><h2>A story in<br /><em>the making.</em></h2>
               <div className="grand-live-venue-meta"><span>THE WEDDING</span><b>{event.venue || "The Belvedere Palace"}</b><span>VIENNA · {event.event_date ? new Intl.DateTimeFormat("en",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")).toUpperCase() : "12 DECEMBER 2026"}</span></div>
             </div>
-            <div className="grand-live-story-photo">{albums[0]?.cover_url ? <Media url={albums[0].cover_url} alt="Wedding table and celebration details" /> : image}<span>THE DAY, AS IT FELT</span></div>
+            <div className="grand-live-story-photo">{albums[0]?.cover_url ? <Media url={albums[0].cover_url} alt="Wedding table and celebration details" /> : <Media url={albumPreviewByTitle.get(albums[0]?.album_title || "")?.cover || concept.storyImage} alt="Illustrative wedding album cover" />}<span>THE DAY, AS IT FELT</span></div>
             <div className="grand-live-story-copy">
               <p><i>01</i>Amelia and James first met at a winter concert in Vienna. Neither had planned to stay for the after-party; neither left before the last song.</p>
               <p><i>02</i>Two years later, James returned to the concert hall with a ring in his coat pocket. The orchestra played the piece they had heard that first night.</p>
@@ -167,10 +168,10 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
           <div className="grand-live-content">
             <div className="grand-live-section-kicker"><span>02</span><span>SHARED ALBUMS</span><i /><a href="#contribute">ADD TO THE STORY ↗</a></div>
             <div className="grand-live-albums-intro"><div><p className="grand-live-eyebrow">EVERY ANGLE, EVERY VOICE</p><h2>The day belongs<br /><em>to all of us.</em></h2></div><p>A collection of the official photographs, the family albums, the dance-floor evidence and every moment that happened just outside the frame.</p></div>
-            {albums.length ? <div className="grand-live-album-grid">{albums.map((album,index)=><Link className="grand-live-album-card" href={`/e/${event.slug}/album/${album.id}`} key={album.id}>
-              <div className="grand-live-album-cover">{album.cover_url ? <Media url={album.cover_url} alt={album.album_title} /> : <span>THE EVENT BOOK</span>}<small>{String(index+1).padStart(2,"0")}</small><b>{album.item_count} {album.item_count===1?"MEMORY":"MEMORIES"}</b></div>
+            {albums.length ? <div className="grand-live-album-grid">{albums.map((album,index)=>{const preview=albumPreviewByTitle.get(album.album_title);const coverUrl=album.cover_url || preview?.cover || concept.storyImage;return <Link className="grand-live-album-card" href={`/e/${event.slug}/album/${album.id}`} key={album.id}>
+              <div className="grand-live-album-cover"><Media url={coverUrl} alt={album.cover_url ? album.album_title : `${album.album_title} illustrative album cover`} /><small>{String(index+1).padStart(2,"0")}</small><b>{album.item_count} {album.item_count===1?"MEMORY":"MEMORIES"}</b>{!album.cover_url ? <em className="grand-live-album-preview-label">ILLUSTRATIVE COVER</em> : null}</div>
               <div className="grand-live-album-copy"><h3>{album.album_title}</h3><p>{album.contributor_name}</p><span>VIEW ALBUM ↗</span></div>
-            </Link>)}</div> : <div className="grand-live-empty">The first shared albums will appear here as approved memories are added.</div>}
+            </Link>})}</div> : <div className="grand-live-empty">The first shared albums will appear here as approved memories are added.</div>}
             <div className="grand-live-album-note"><span>✳</span><p><b>A family album is a shared place.</b> Add your moments to the collection and help preserve the day from every point of view.</p><a href="#contribute">CONTRIBUTE ↗</a></div>
           </div>
         </section>
