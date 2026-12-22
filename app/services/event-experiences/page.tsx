@@ -90,7 +90,7 @@ export default function EventExperiencesPage() {
                 <span className="event-book-package-note">{p.note}</span>
                 <h3>{p.name}</h3>
                 <div className="event-book-package-specs"><span>{p.allowance}</span><span>{p.storage}</span><span>{p.hosting}</span><span>50 MB maximum per file</span></div>
-                {p.seasonalPrice ? <div className="event-book-package-price event-book-package-price--seasonal"><s className="event-book-original-price">{p.price}</s><strong>{p.seasonalPrice}</strong><span>Special introductory price</span></div> : <strong>{p.price}</strong>}
+                {p.seasonalPrice ? <div className="event-book-price-comparison"><div className="event-book-price-original"><span>ORIGINAL PRICE</span><del>{p.price}</del></div><div className="event-book-price-discounted"><span>DISCOUNTED PRICE</span><strong>{p.seasonalPrice}</strong></div><span className="event-book-price-saving">YOU SAVE R500</span></div> : <strong>{p.price}</strong>}
                 <ul>{p.items.map(item => <li key={item}>{item}</li>)}</ul>
                 <Link href="/contact?service=Event%20Memory%20Experience">ENQUIRE ABOUT THIS PACKAGE ↗</Link>
               </article>)}</div>
