@@ -81,3 +81,14 @@
 .grand-live-album-cover>.grand-live-album-preview-label{position:absolute;left:10px;bottom:10px;right:auto;z-index:2;padding:6px 8px;background:#171312d9;color:#f3ede4;font:7px 'Manrope',sans-serif;letter-spacing:.12em;font-style:normal}
 .grand-live-album-cover>b{bottom:10px}
 .grand-live-album-cover:has(.grand-live-album-preview-label)>b{bottom:10px;top:10px}
+
+
+/* Six unique editorial photographs for the Amelia & James wedding demonstration. */
+.grand-live-photo-gallery{background:#f4f0e9;color:#20221f;padding:clamp(4rem,8vw,8rem) 0}
+.grand-live-photo-gallery .grand-live-section-kicker{color:#77766f}
+.grand-live-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.7rem,1.5vw,1.5rem);margin-top:2.5rem}
+.grand-live-photo-card{margin:0;min-width:0}
+.grand-live-photo-card img{display:block;width:100%;height:clamp(220px,34vw,480px);object-fit:cover}
+.grand-live-photo-card:nth-child(2),.grand-live-photo-card:nth-child(5){padding-top:clamp(1rem,4vw,3.5rem)}
+.grand-live-photo-card figcaption{padding-top:.8rem;font-size:.62rem;letter-spacing:.16em;color:#77766f}
+@media(max-width:760px){.grand-live-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.grand-live-photo-card img{height:clamp(190px,58vw,330px)}.grand-live-photo-card:nth-child(2),.grand-live-photo-card:nth-child(5){padding-top:1.2rem}}
