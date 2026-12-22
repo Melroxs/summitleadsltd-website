@@ -105,6 +105,9 @@ export function EventBookDashboard() {
       return;
     }
     let active = true;
+    const authError = new URLSearchParams(window.location.search).get("auth_error");
+    if (authError === "expired") setError("This sign-in link has expired or has already been used. Please request a fresh link below.");
+    else if (authError === "invalid") setError("We could not verify that sign-in link. Please request a fresh one below.");
     client.auth.getSession().then(({ data }) => {
       if (!active) return;
       sessionRef.current = data.session;
@@ -137,7 +140,7 @@ export function EventBookDashboard() {
         email: email.trim(),
         // New accounts are created by Summit Leads only. A stranger who enters an
         // unknown email gets the same "check your inbox" message but no link.
-        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/event-book/dashboard` },
+        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/event-book/dashboard")}` },
       });
       if (authError) setError(authError.message);
       else setSent(true);
