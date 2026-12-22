@@ -58,7 +58,7 @@ function EventHeader({ concept }: { concept: EventBookConcept }) {
   return <header className="live-event-header">
     <Link href="/services/event-experiences" aria-label="The Event Book by Summit Leads">SUMMIT LEADS <i>·</i> THE EVENT BOOK</Link>
     <span>{concept.title.toUpperCase()}</span>
-    <Link href="/event-book/dashboard">ORGANISER PORTAL ↗</Link>
+    <Link href="#contribute">SHARE A MEMORY ↗</Link>
   </header>;
 }
 
