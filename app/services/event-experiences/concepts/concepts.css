@@ -7,3 +7,34 @@
 @media(prefers-reduced-motion:reduce){.concept-preview,.concept-preview *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.concept-button:hover,.concept-nav-cta:hover{transform:none}.concept-hero-image img,.concept-album-image img{transform:none!important}}
 .event-reveal{opacity:1;transform:none}.event-reveal[data-motion-ready="true"][data-state="hidden"]{opacity:0;transform:translateY(12px)}.event-reveal[data-motion-ready="true"][data-state="visible"]{animation:event-book-reveal .42s ease both}@keyframes event-book-reveal{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.event-reveal[data-motion-ready="true"][data-state="hidden"],.event-reveal[data-motion-ready="true"][data-state="visible"]{opacity:1;transform:none;animation:none}}
+
+
+/* Grand Ballroom light theme: the original dark composition remains the default. */
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration{
+  --cp-bg:#f4efe6;--cp-surface:#fffaf2;--cp-text:#302522;--cp-muted:#766761;--cp-accent:#a77d45;--cp-accent-soft:#d8c3a1;
+}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-preview-nav{
+  background:rgba(250,246,239,.96);color:#302522;border-color:rgba(167,125,69,.28);
+}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-preview-nav nav a,
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-wordmark small{color:#766761}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-hero--grand{color:#fffaf2}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-hero-shade{
+  background:linear-gradient(180deg,rgba(30,22,19,.12),rgba(30,22,19,.42) 45%,rgba(30,22,19,.72));
+}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-story--grand{background:#f4efe6}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-albums--grand-celebration{background:#fffaf2}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-albums--grand-celebration .concept-album-card{border-color:rgba(167,125,69,.25)}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-album-image{background:#e5d9c8}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-album-info h3{color:#302522}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-guestbook--grand-celebration{background:#f4efe6}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-guestbook-samples article{background:#fffaf2;border-color:rgba(167,125,69,.3)}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-closing--grand-celebration{background:#e8dfd2;color:#302522}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-closing--grand-celebration:after{
+  background:linear-gradient(90deg,rgba(244,239,230,.88),rgba(244,239,230,.64),rgba(244,239,230,.88));
+}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-closing--grand-celebration p,
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-closing--grand-celebration .concept-button,
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-closing--grand-celebration .concept-back-link{color:#493b34}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-preview-footer{background:#e7ded1;color:#493b34}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-preview-footer a:last-child{color:#8b6334}
