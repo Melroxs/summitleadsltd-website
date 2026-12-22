@@ -102,12 +102,12 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     const files = chosen instanceof HTMLInputElement ? Array.from(chosen.files || []) : [];
     const messageValue = String(new FormData(form).get("message") || "").trim();
     const maxBatchFiles = 10;
-    const maxBatchBytes = 200 * 1024 * 1024;
+    const maxBatchBytes = 100 * 1024 * 1024;
     if (files.length > maxBatchFiles) {
       setFeedback({ kind: "error", text: `Please select no more than ${maxBatchFiles} files in one upload.` }); return;
     }
     if (files.reduce((total, file) => total + file.size, 0) > maxBatchBytes) {
-      setFeedback({ kind: "error", text: "The selected files total more than 200 MB. Please split them into smaller batches." }); return;
+      setFeedback({ kind: "error", text: "The selected files total more than 100 MB. Please split them into smaller batches." }); return;
     }
     if (!files.length && !messageValue) {
       setFeedback({ kind: "error", text: "Please select at least one photo or video, or add a message." }); return;
@@ -208,7 +208,7 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
         {selectedAlbumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${selectedAlbumId}`}>VIEW SELECTED ALBUM ↗</Link> : null}
       </fieldset>
       <label><span>Your message <small>optional if you upload a photo or video</small></span><textarea name="message" maxLength={1500} rows={4} placeholder="Share a wish, a favourite moment or a few words for the hosts…" /></label>
-      <label className="guest-upload"><span>Add photos and videos <small>Select up to 10 items at once · max 50 MB per file / 200 MB total · JPG, PNG, WebP, HEIC, MP4, MOV or WebM · videos up to 60 seconds · iPhone HEIC photos become JPG automatically</small></span><input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" onChange={event => { const files = Array.from(event.target.files || []); setSelectedFiles(files); setFeedback(null); }} />{selectedFiles.length ? <span className="guest-selected-files" aria-live="polite">{selectedFiles.length} selected: {selectedFiles.map(file => file.name).join(" · ")}</span> : <span className="guest-selected-files-hint">You can select several photos and videos together.</span>}</label>
+      <label className="guest-upload"><span>Add photos and videos <small>Select up to 10 items at once · max 50 MB per file / 100 MB total · JPG, PNG, WebP, HEIC, MP4, MOV or WebM · videos up to 60 seconds · iPhone HEIC photos become JPG automatically</small></span><input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" onChange={event => { const files = Array.from(event.target.files || []); setSelectedFiles(files); setFeedback(null); }} />{selectedFiles.length ? <span className="guest-selected-files" aria-live="polite">{selectedFiles.length} selected: {selectedFiles.map(file => file.name).join(" · ")}</span> : <span className="guest-selected-files-hint">You can select several photos and videos together.</span>}</label>
       <label className="guest-consent"><input name="consent_to_display" type="checkbox" value="true" required /><span>I confirm that I have permission to share this content and agree that the event organiser may review it and display it in the event memory collection.</span></label>
       {converting ? <p className="guest-feedback" role="status" aria-live="polite">Preparing your iPhone photos for upload…</p> : null}
       <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? (converting ? "PREPARING PHOTOS…" : `UPLOADING ${selectedFiles.length || 1} ITEM(S)…`) : selectedFiles.length ? `UPLOAD ${selectedFiles.length} SELECTED ITEM(S)` : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
