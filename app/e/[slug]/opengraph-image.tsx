@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { headers } from "next/headers";
 import { getPublicEvent } from "@/lib/event-data";
 
 export const runtime = "nodejs";
@@ -23,7 +24,11 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
   const date = event?.event_date
     ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${event.event_date}T12:00:00Z`))
     : "A celebration to remember";
-  const eventUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://summitleadsltd.com"}/e/${encodeURIComponent(slug)}`;
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
+  const protocol = requestHeaders.get("x-forwarded-proto") || "https";
+  const origin = host ? `${protocol}://${host}` : process.env.NEXT_PUBLIC_SITE_URL || "https://summitleadsltd.com";
+  const eventUrl = `${origin}/e/${encodeURIComponent(slug)}`;
   let qrSrc = "";
   try {
     const qrResponse = await fetch(`https://api.qrserver.com/v1/create-qr-code/?size=280x280&format=png&margin=8&color=191514&bgcolor=eee6d9&data=${encodeURIComponent(eventUrl)}`, { cache: "force-cache", next: { revalidate: 86400 } });
