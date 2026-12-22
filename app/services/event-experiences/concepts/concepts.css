@@ -38,3 +38,16 @@
 :root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-closing--grand-celebration .concept-back-link{color:#493b34}
 :root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-preview-footer{background:#e7ded1;color:#493b34}
 :root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-preview-footer a:last-child{color:#8b6334}
+
+
+/* Grand Ballroom theme control */
+.concept-preview--grand-celebration .concept-preview-nav{grid-template-columns:1fr auto auto auto;gap:clamp(10px,2vw,28px)}
+.concept-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:9px 12px;border:1px solid rgba(198,161,110,.5);background:transparent;color:inherit;font:8px var(--font-mono);letter-spacing:.12em;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s}
+.concept-theme-toggle:hover{background:rgba(198,161,110,.12);border-color:var(--cp-accent)}
+.concept-theme-toggle span:first-child{font-size:15px;line-height:1}
+:root[data-event-book-theme="light"] .concept-preview--grand-celebration .concept-theme-toggle{border-color:rgba(167,125,69,.5);color:#493b34}
+@media(max-width:640px){
+  .concept-preview--grand-celebration .concept-preview-nav{grid-template-columns:1fr auto auto;gap:8px;padding-inline:13px}
+  .concept-theme-toggle{min-height:35px;padding:8px;font-size:7px;gap:5px}
+  .concept-nav-cta{padding:9px 8px;font-size:7px}
+}
