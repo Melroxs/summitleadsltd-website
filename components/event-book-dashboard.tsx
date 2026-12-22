@@ -159,10 +159,12 @@ export function EventBookDashboard() {
     if (!moderatorEmail || !selectedModeratorEvent) { setError("Enter a moderator email and choose an event."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
-      await api("", { action: "assign_moderator", event_id: selectedModeratorEvent, moderator_email: moderatorEmail });
+      const result = await api("", { action: "assign_moderator", event_id: selectedModeratorEvent, moderator_email: moderatorEmail });
       setNewModeratorEmail("");
       await refreshEvents();
-      setNotice(`Moderator access assigned to ${moderatorEmail} for the selected event.`);
+      setNotice(result.invitation_message || (result.invitation_sent === false
+        ? "Moderator access was assigned, but the invitation email did not send. Check Supabase Auth email configuration."
+        : `Moderator access assigned to ${moderatorEmail} for the selected event.`));
     } catch (err) { setError(err instanceof Error ? err.message : "Could not assign moderator access."); }
     finally { setBusy(false); }
   }
