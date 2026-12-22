@@ -135,7 +135,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         </header>
 
         <section className="grand-live-hero">
-          <div className="grand-live-hero-image">{image}</div>
+          <div className="grand-live-hero-image"><Image className="live-event-photo" src={weddingImageOne} alt="Amelia and James wedding celebration" width={1800} height={1200} priority sizes="100vw" /></div>
           <div className="grand-live-hero-shade" />
           <div className="grand-live-hero-copy">
             <p className="grand-live-kicker">{event.event_type.toUpperCase()} · SATURDAY, 12 DECEMBER 2026</p>
@@ -158,7 +158,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
             <div className="grand-live-story-heading"><p className="grand-live-eyebrow">AMELIA &amp; JAMES</p><h2>A story in<br /><em>the making.</em></h2>
               <div className="grand-live-venue-meta"><span>THE WEDDING</span><b>{event.venue || "The Belvedere Palace"}</b><span>VIENNA · {event.event_date ? new Intl.DateTimeFormat("en",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")).toUpperCase() : "12 DECEMBER 2026"}</span></div>
             </div>
-            <div className="grand-live-story-photo">{albums[0]?.cover_url ? <Media url={albums[0].cover_url} alt="Wedding table and celebration details" /> : <Media url={albumPreviewByTitle.get(albums[0]?.album_title || "")?.cover || concept.storyImage} alt="Illustrative wedding album cover" />}<span>THE DAY, AS IT FELT</span></div>
+            <div className="grand-live-story-photo"><Image className="live-event-photo" src={weddingImageTwo} alt="An intimate wedding moment from Amelia and James’s celebration" width={1400} height={1600} sizes="(max-width: 768px) 100vw, 40vw" /><span>THE DAY, AS IT FELT</span></div>
             <div className="grand-live-story-copy">
               <p><i>01</i>Amelia and James first met at a winter concert in Vienna. Neither had planned to stay for the after-party; neither left before the last song.</p>
               <p><i>02</i>Two years later, James returned to the concert hall with a ring in his coat pocket. The orchestra played the piece they had heard that first night.</p>
@@ -175,19 +175,10 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
           <div className="grand-live-content">
             <div className="grand-live-section-kicker"><span>01A</span><span>THE WEDDING IN PICTURES</span><i /></div>
             <div className="grand-live-photo-grid">
-              {[
-                { src: weddingImageOne, alt: "Wedding celebration photograph one" },
-                { src: weddingImageTwo, alt: "Wedding celebration photograph two" },
-                { src: weddingImageThree, alt: "Wedding celebration photograph three" },
-                { src: weddingImageFour, alt: "Wedding celebration photograph four" },
-                { src: weddingImageFive, alt: "Wedding celebration photograph five" },
-                { src: weddingImageSix, alt: "Wedding celebration photograph six" },
-              ].map((photo, index) => (
-                <figure className="grand-live-photo-card" key={photo.src.src}>
-                  <Image src={photo.src} alt={photo.alt} sizes="(max-width: 760px) 100vw, 33vw" />
-                  <figcaption>{String(index + 1).padStart(2, "0")} / AMELIA &amp; JAMES</figcaption>
-                </figure>
-              ))}
+              <figure className="grand-live-photo-card">
+                <Image src={weddingImageSix} alt="A final editorial wedding photograph from Amelia and James’s day" sizes="(max-width: 760px) 100vw, 80vw" />
+                <figcaption>06 / AMELIA &amp; JAMES</figcaption>
+              </figure>
             </div>
           </div>
         </section>
@@ -211,14 +202,14 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
               <div className="grand-live-film-copy"><p className="grand-live-eyebrow">MOTION, MEMORY, MUSIC</p><h2>Some things<br />are better <em>heard.</em></h2><p>Voices between the speeches. The first note of the song. A room full of people who know every word. Explore the moments shared by the people who were there.</p><a href="#albums">EXPLORE THE MOMENTS ↗</a></div>
               <div className="grand-live-film-gallery">
                 {memories.filter(m=>m.media_url).slice(0,4).map((memory,index)=><div className={`grand-live-film-tile grand-live-film-tile-${index}`} key={memory.id}><Media url={memory.media_url} alt="A shared wedding memory" /><span>{memory.contributor_name || "A WEDDING MEMORY"}</span></div>)}
-                {!memories.some(m=>m.media_url) ? <div className="grand-live-film-placeholder">{image}<span>THE WEDDING · A SHARED MEMORY</span></div> : null}
+                {!memories.some(m=>m.media_url) ? <div className="grand-live-film-placeholder"><Image className="live-event-photo" src={weddingImageThree} alt="Wedding reception details" width={1400} height={1000} sizes="(max-width: 768px) 100vw, 50vw" /><span>THE WEDDING · A SHARED MEMORY</span></div> : null}
               </div>
             </div>
           </div>
         </section>
 
         <section className="grand-live-contribute-band">
-          <div className="grand-live-contribute-image">{image}</div>
+          <div className="grand-live-contribute-image"><Image className="live-event-photo" src={weddingImageFour} alt="Wedding celebration with family and friends" width={1400} height={1000} sizes="(max-width: 768px) 100vw, 50vw" /></div>
           <div className="grand-live-contribute-copy"><p className="grand-live-eyebrow">YOUR VIEW BELONGS HERE</p><h2>You were there.<br /><em>We&apos;d love to see it.</em></h2><p>The blurry one. The one before the speeches. The one only your table could have taken. Add your photographs, films and messages to the collection.</p><a href="#contribute">ADD YOUR PHOTOGRAPHS ↗</a></div>
         </section>
 
@@ -234,7 +225,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         </section>
 
         <section className="grand-live-venue">
-          <div className="grand-live-venue-image">{image}</div><div className="grand-live-venue-copy"><p className="grand-live-eyebrow">THE PLACE WE&apos;LL ALWAYS RETURN TO</p><h2>{event.venue || "The Belvedere Palace"}</h2><p>Vienna, Austria<br />{event.event_date ? new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")) : "12 December 2026"}</p><div className="grand-live-date-stamp"><span>THE DAY</span><b>12<sup>TH</sup> DECEMBER</b><span>TWENTY TWENTY-SIX</span></div><a href={`/e/${event.slug}/slideshow`}>OPEN THE RECEPTION SLIDESHOW ↗</a></div>
+          <div className="grand-live-venue-image"><Image className="live-event-photo" src={weddingImageFive} alt="Elegant wedding venue and reception setting" width={1400} height={1000} sizes="(max-width: 768px) 100vw, 50vw" /></div><div className="grand-live-venue-copy"><p className="grand-live-eyebrow">THE PLACE WE&apos;LL ALWAYS RETURN TO</p><h2>{event.venue || "The Belvedere Palace"}</h2><p>Vienna, Austria<br />{event.event_date ? new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")) : "12 December 2026"}</p><div className="grand-live-date-stamp"><span>THE DAY</span><b>12<sup>TH</sup> DECEMBER</b><span>TWENTY TWENTY-SIX</span></div><a href={`/e/${event.slug}/slideshow`}>OPEN THE RECEPTION SLIDESHOW ↗</a></div>
         </section>
 
         <section className="grand-live-closing"><div className="grand-live-closing-mark">A + J</div><p className="grand-live-eyebrow">WITH ALL OUR LOVE</p><h2>Keep the day<br /><em>with us.</em></h2><p>Thank you for being part of our beginning.<br />We&apos;ll come back to these moments for years.</p><span>Amelia &amp; James</span><a href={`/e/${event.slug}/slideshow`}>RELIVE THE EVENING ↗</a></section>

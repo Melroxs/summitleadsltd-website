@@ -116,3 +116,11 @@
 .event-book-price-discounted strong{color:#f0d28e;font:600 clamp(27px,2.3vw,36px)/1.1 var(--font-display);white-space:nowrap}
 .event-book-price-saving{grid-column:1/-1;justify-self:start;padding:5px 8px;border:1px solid rgba(214,191,136,.4);background:rgba(214,191,136,.1);color:#f0d28e;font:8px var(--font-mono);letter-spacing:.13em}
 @media(max-width:760px){.event-book-price-comparison{gap:10px;padding:13px 11px}.event-book-price-original del{font-size:18px}.event-book-price-discounted strong{font-size:30px}}
+
+
+/* Keep the four pricing cards on a shared vertical rhythm; the festive banner spans the first two tiers. */
+.event-book-seasonal-banner{min-height:112px}
+.event-book-seasonal-banner--placeholder{visibility:hidden;pointer-events:none}
+.event-book-package-specs{display:flex;min-height:112px;flex-direction:column;justify-content:flex-start}
+.event-book-package-specs>span{min-height:22px}
+@media(max-width:1000px){.event-book-package-specs{min-height:0}}
