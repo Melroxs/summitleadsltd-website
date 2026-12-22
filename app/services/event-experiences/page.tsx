@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SectionKicker } from "@/components/section-kicker";
 
 const packages = [
-  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R499", note: "For intimate celebrations", allowance: "100 assets · 90 photos + 10 videos", storage: "2 GB storage", hosting: "30 days of event-page hosting", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery", "Moderated final digital album + slideshow package"] },
+  { name: "Essential Memories", price: "R1,250", seasonalPrice: "R750", note: "For intimate celebrations", allowance: "100 assets · 90 photos + 10 videos", storage: "2 GB storage", hosting: "30 days of event-page hosting", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery", "Moderated final digital album + slideshow package"] },
   { name: "Celebration Experience", price: "R2,500", note: "For weddings and milestone events", allowance: "500 assets · 450 photos + 50 videos", storage: "10 GB storage", hosting: "90 days of event-page hosting", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
   { name: "Premium Event Experience", price: "R4,500", note: "For a more immersive event", allowance: "1,500 assets · 1,400 photos + 100 videos", storage: "25 GB storage", hosting: "180 days of event-page hosting", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
   { name: "Schools & Corporate", price: "From R5,500", note: "For larger guest communities", allowance: "Custom · starts at 3,000 assets", storage: "Custom · starts at 50 GB", hosting: "Custom hosting period", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Final digital album and slideshow scope agreed per event"] },
@@ -39,7 +39,6 @@ export default function EventExperiencesPage() {
             <div className="event-book-actions">
               <Link className="button button--primary" href="/contact?service=Event%20Memory%20Experience">PLAN YOUR EVENT EXPERIENCE <span aria-hidden="true">↗</span></Link>
               <a className="text-link" href="#how-it-works">SEE HOW IT WORKS ↓</a>
-              <Link className="text-link" href="/event-book/dashboard">ORGANISER LOGIN ↗</Link>
             </div>
             <div className="event-book-hero-foot"><span>WEDDINGS</span><i /> <span>CELEBRATIONS</span><i /> <span>SCHOOLS</span><i /> <span>CORPORATE EVENTS</span></div>
           </div>
@@ -106,11 +105,11 @@ export default function EventExperiencesPage() {
         <section className="section event-book-demo">
           <div className="section-inner event-book-demo-inner">
             <div>
-              <SectionKicker>WEDDING CONCEPTS</SectionKicker>
-              <h2>Three directions.<br /><em>One shared experience.</em></h2>
-              <p>Explore the original Event Book wedding concept websites, each with its own visual character.</p>
+              <SectionKicker>THE GRAND BALLROOM / WEDDING EXPERIENCE</SectionKicker>
+              <h2>Amelia &amp; James.<br /><em>A day to remember.</em></h2>
+              <p>Step inside one complete, cinematic wedding experience and discover how your own Event Book can bring every guest photograph, message and memory together.</p>
             </div>
-            <Link className="button button--primary" href="/services/event-experiences/concepts">EXPLORE THE WEDDING CONCEPTS ↗</Link>
+            <Link className="button button--primary" href="/services/event-experiences/concepts/grand-celebration">EXPLORE THE WEDDING EXPERIENCE ↗</Link>
           </div>
         </section>
 
