@@ -58,12 +58,13 @@ Deno.serve(async (req) => {
 
   const { data: event, error: eventError } = await admin
     .from("events")
-    .select("id, slug, event_name, event_type, event_date, venue, welcome_message, cover_image_path, status, guest_upload_enabled, theme_config")
+    .select("id, slug, event_name, event_type, event_date, venue, welcome_message, cover_image_path, status, guest_upload_enabled, theme_config, page_expires_at")
     .eq("slug", slug)
     .eq("status", "live")
     .maybeSingle();
 
   if (eventError || !event) return json({ error: "This event is not available." }, 404, origin);
+  if (event.page_expires_at && Date.now() >= new Date(event.page_expires_at).getTime()) return json({ error: "This event page hosting period has ended. Contact Summit Leads if you need an extension." }, 410, origin);
   // Keep a non-null binding for the helpers below; TypeScript drops the check
   // above inside a nested function.
   const activeEvent = event;
@@ -209,51 +210,128 @@ Deno.serve(async (req) => {
   const contributorName = [firstName, lastName].filter(Boolean).join(" ").slice(0, 120);
   const message = String(form.get("message") || "").trim().slice(0, 1500);
   const consent = form.get("consent_to_display") === "true";
-  const fileEntry = form.get("file");
-  const file = fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
+  const submittedEntries = form.getAll("files");
+  const legacyEntry = form.get("file");
+  const files = submittedEntries.length
+    ? submittedEntries.filter((entry): entry is File => entry instanceof File && entry.size > 0)
+    : legacyEntry instanceof File && legacyEntry.size > 0 ? [legacyEntry] : [];
 
+  const maxBatchFiles = 10;
+  const maxBatchBytes = 200 * 1024 * 1024;
   if (!/^[0-9a-f-]{36}$/i.test(albumId)) return json({ error: "Please select an album or create a new one before contributing." }, 400, origin);
   if (!contributorName) return json({ error: "Please enter your name so the organiser knows who shared this contribution." }, 400, origin);
   const { data: selectedAlbum } = await admin.from("contributor_albums").select("id").eq("id", albumId).eq("event_id", event.id).maybeSingle();
   if (!selectedAlbum) return json({ error: "That album could not be found for this event. Please refresh and select an album again." }, 404, origin);
   if (!consent) return json({ error: "Please confirm that the organiser may review and display your contribution." }, 400, origin);
-  if (!message && !file) return json({ error: "Add a photo, video or message before submitting." }, 400, origin);
-  if (file && file.size > 50 * 1024 * 1024) return json({ error: "Each upload must be 50 MB or smaller." }, 413, origin);
+  if (!message && !files.length) return json({ error: "Add at least one photo, video or message before submitting." }, 400, origin);
+  if (files.length > maxBatchFiles) return json({ error: `Please upload no more than ${maxBatchFiles} files at once.` }, 413, origin);
+  const totalBytes = files.reduce((total, file) => total + file.size, 0);
+  if (totalBytes > maxBatchBytes) return json({ error: "This selection is larger than 200 MB. Please split it into smaller batches." }, 413, origin);
 
-  const limited = await enforceLimit("", 10, 300, "You have sent 10 memories in the last 10 minutes. Please wait a few minutes and try again.");
-  if (limited) return limited;
-
-  let objectPath: string | null = null;
-  let mediaKind: "photo" | "video" | "message" = "message";
-  if (file) {
+  const typedFiles = files.map((file) => {
     const mime = file.type.toLowerCase();
     const extension = allowedMime.get(mime);
-    if (!extension) return json({ error: "Please upload a JPG, PNG, WebP, HEIC, MP4, MOV or WebM file." }, 415, origin);
-    mediaKind = mime.startsWith("video/") ? "video" : "photo";
-    objectPath = `${event.id}/${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await admin.storage.from("event-memories").upload(objectPath, await file.arrayBuffer(), {
-      contentType: mime,
+    return { file, mime, extension, mediaKind: (mime.startsWith("video/") ? "video" : "photo") as "photo" | "video" };
+  });
+  for (const item of typedFiles) {
+    if (item.file.size > 50 * 1024 * 1024) return json({ error: `“${item.file.name}” is larger than 50 MB. Each file must be 50 MB or smaller.` }, 413, origin);
+    if (!item.extension) return json({ error: `“${item.file.name}” is not a supported format. Please use JPG, PNG, WebP, HEIC, MP4, MOV or WebM.` }, 415, origin);
+  }
+
+  const limited = await enforceLimit("", 10, 300, "You have sent several contributions in the last 10 minutes. Please wait a few minutes and try again.");
+  if (limited) return limited;
+
+  const reserved: Array<{ mediaKind: "photo" | "video"; size: number; path: string }> = [];
+  const uploadedPaths: string[] = [];
+  async function rollbackBatch() {
+    if (uploadedPaths.length) await admin.storage.from("event-memories").remove(uploadedPaths);
+    for (const item of reserved) {
+      await admin.rpc("release_event_upload", {
+        p_event_id: event.id,
+        p_media_kind: item.mediaKind,
+        p_file_size_bytes: item.size,
+      });
+    }
+  }
+
+  for (const item of typedFiles) {
+    const { data: reservation, error: reservationError } = await admin.rpc("reserve_event_upload", {
+      p_event_id: event.id,
+      p_media_kind: item.mediaKind,
+      p_file_size_bytes: item.file.size,
+    });
+    if (reservationError) {
+      await rollbackBatch();
+      return json({ error: "Could not verify this event’s remaining upload allowance. Please try again." }, 503, origin);
+    }
+    if (!reservation?.allowed) {
+      await rollbackBatch();
+      const messages: Record<string, string> = {
+        asset_limit: "This event has reached its total asset allowance. Please contact the organiser about an upgrade.",
+        photo_limit: "This event has reached its photo allowance. Please contact the organiser about an upgrade.",
+        video_limit: "This event has reached its video allowance. Please contact the organiser about an upgrade.",
+        storage_limit: "This event has reached its storage allowance. Please contact the organiser about an upgrade.",
+        hosting_expired: "This event’s upload and hosting period has ended.",
+        uploads_closed: "Guest contributions are currently closed.",
+      };
+      return json({ error: messages[reservation?.reason] || "This event cannot accept another upload." }, 409, origin);
+    }
+    const path = `${event.id}/${crypto.randomUUID()}.${item.extension}`;
+    reserved.push({ mediaKind: item.mediaKind, size: item.file.size, path });
+    const { error: uploadError } = await admin.storage.from("event-memories").upload(path, await item.file.arrayBuffer(), {
+      contentType: item.mime,
       cacheControl: "3600",
       upsert: false,
     });
-    if (uploadError) return json({ error: "The upload could not be saved. Please try again." }, 500, origin);
+    if (uploadError) {
+      await rollbackBatch();
+      return json({ error: `“${item.file.name}” could not be uploaded. No items from this batch were submitted. Please try again.` }, 500, origin);
+    }
+    uploadedPaths.push(path);
   }
 
-  const { error: insertError } = await admin.from("memory_items").insert({
-    event_id: event.id,
-    contributor_album_id: albumId,
-    contributor_name: contributorName,
-    message: message || null,
-    media_kind: mediaKind,
-    object_path: objectPath,
-    moderation_status: "pending",
-    consent_to_display: true,
-  });
+  const rows = typedFiles.length
+    ? typedFiles.map((item, index) => ({
+        event_id: event.id,
+        contributor_album_id: albumId,
+        contributor_name: contributorName,
+        message: index === 0 ? message || null : null,
+        media_kind: item.mediaKind,
+        object_path: reserved[index].path,
+        file_size_bytes: item.file.size,
+        moderation_status: "pending",
+        consent_to_display: true,
+      }))
+    : [{
+        event_id: event.id,
+        contributor_album_id: albumId,
+        contributor_name: contributorName,
+        message,
+        media_kind: "message",
+        object_path: null,
+        file_size_bytes: 0,
+        moderation_status: "pending",
+        consent_to_display: true,
+      }];
 
+  const { error: insertError } = await admin.from("memory_items").insert(rows);
   if (insertError) {
-    if (objectPath) await admin.storage.from("event-memories").remove([objectPath]);
-    return json({ error: "Your contribution could not be saved. Please try again." }, 500, origin);
+    await rollbackBatch();
+    return json({ error: "Your contribution batch could not be saved. No items from this batch were submitted. Please try again." }, 500, origin);
   }
 
-  return json({ success: true, album_id: albumId, message: "Thank you. Your contribution has been added to the selected album and sent to the event organiser for review." }, 201, origin);
+  const photoCount = typedFiles.filter((item) => item.mediaKind === "photo").length;
+  const videoCount = typedFiles.filter((item) => item.mediaKind === "video").length;
+  const summary = [
+    photoCount ? `${photoCount} photo${photoCount === 1 ? "" : "s"}` : "",
+    videoCount ? `${videoCount} video${videoCount === 1 ? "" : "s"}` : "",
+  ].filter(Boolean).join(" and ");
+  return json({
+    success: true,
+    album_id: albumId,
+    uploaded_count: typedFiles.length,
+    message: typedFiles.length
+      ? `Thank you. Your ${summary} have been added to the selected album and sent to the event organiser for review.`
+      : "Thank you. Your message has been added to the selected album and sent to the event organiser for review.",
+  }, 201, origin);
 });
