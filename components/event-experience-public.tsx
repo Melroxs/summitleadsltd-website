@@ -73,12 +73,13 @@ function EventActions({ slug }: { slug: string }) {
   return <nav className="live-event-actions" aria-label="Event memory links">
     <Link href={`/e/${slug}/slideshow`}>OPEN VENUE SLIDESHOW ↗</Link>
     <Link href={`/e/${slug}/book`}>VIEW / PRINT DIGITAL BOOK ↗</Link>
+    <a href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/event-public-album-download?slug=${encodeURIComponent(slug)}`}>DOWNLOAD THE COMPLETE APPROVED ALBUM ↗</a>
   </nav>;
 }
 
 function AlbumCollection({ albums, slug }: { albums: PublicAlbum[]; slug: string }) {
   return <section className="live-event-albums" id="albums">
-    <div className="live-section-heading"><span>THE MEMORY COLLECTION</span><h2>Every perspective, <em>together.</em></h2><p>Albums gather the photographs and words approved by the event organiser.</p></div>
+    <div className="live-section-heading"><span>THE MEMORY COLLECTION</span><h2>Every perspective, <em>together.</em></h2><p>Albums gather the photographs and words approved by the event organiser.</p><a className="live-primary-link" href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/event-public-album-download?slug=${encodeURIComponent(slug)}`}>DOWNLOAD THE COMPLETE APPROVED ALBUM ↗</a></div>
     {albums.length ? <div className="live-album-grid">{albums.map((album) => <Link className="live-album-card" href={`/e/${slug}/album/${album.id}`} key={album.id}>
       <div className="live-album-cover">{album.cover_url ? <Media url={album.cover_url} alt={`${album.album_title} cover`} /> : <span aria-hidden="true">✦</span>}<small>{album.item_count} {album.item_count === 1 ? "MEMORY" : "MEMORIES"}</small></div>
       <span className="live-album-by">{album.contributor_name}</span><h3>{album.album_title}</h3><span className="live-album-open">OPEN ALBUM ↗</span>
@@ -174,7 +175,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         <section className="grand-live-albums" id="albums">
           <div className="grand-live-content">
             <div className="grand-live-section-kicker"><span>02</span><span>SHARED ALBUMS</span><i /><a href="#contribute">ADD TO THE STORY ↗</a></div>
-            <div className="grand-live-albums-intro"><div><p className="grand-live-eyebrow">EVERY ANGLE, EVERY VOICE</p><h2>The day belongs<br /><em>to all of us.</em></h2></div><p>A collection of the official photographs, the family albums, the dance-floor evidence and every moment that happened just outside the frame.</p></div>
+            <div className="grand-live-albums-intro"><div><p className="grand-live-eyebrow">EVERY ANGLE, EVERY VOICE</p><h2>The day belongs<br /><em>to all of us.</em></h2></div><p>A collection of the official photographs, the family albums, the dance-floor evidence and every moment that happened just outside the frame.</p></div><a className="grand-live-album-note" href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/event-public-album-download?slug=${encodeURIComponent(event.slug)}`}><span>↓</span><p><b>Download the complete approved digital album.</b> A single ZIP archive of the final organiser-approved collection.</p><span>DOWNLOAD ↗</span></a>
             {albums.length ? <div className="grand-live-album-grid">{albums.map((album,index)=>{const preview=albumPreviewByTitle.get(album.album_title);const coverUrl=album.cover_url || preview?.cover || concept.storyImage;return <Link className="grand-live-album-card" href={`/e/${event.slug}/album/${album.id}`} key={album.id}>
               <div className="grand-live-album-cover"><Media url={coverUrl} alt={album.cover_url ? album.album_title : `${album.album_title} illustrative album cover`} /><small>{String(index+1).padStart(2,"0")}</small><b>{album.item_count} {album.item_count===1?"MEMORY":"MEMORIES"}</b>{!album.cover_url ? <em className="grand-live-album-preview-label">ILLUSTRATIVE COVER</em> : null}</div>
               <div className="grand-live-album-copy"><h3>{album.album_title}</h3><p>{album.contributor_name}</p><span>VIEW ALBUM ↗</span></div>
