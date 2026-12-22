@@ -7,7 +7,6 @@ type Props = { slug: string; eventName: string; eventType: string; eventDate: st
 export function GrandBallroomInvitation({ slug, eventName, eventType, eventDate, venue }: Props) {
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [origin, setOrigin] = useState("");
   const href = typeof window !== "undefined" ? window.location.origin + "/e/" + slug : "https://summitleadsltd.com/e/" + slug;
   const date = eventDate ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(eventDate + "T12:00:00Z")) : "The celebration";
   const qr = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&format=svg&margin=1&color=171315&bgcolor=f5eee2&data=" + encodeURIComponent(href);
