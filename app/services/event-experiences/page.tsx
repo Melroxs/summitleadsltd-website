@@ -8,9 +8,9 @@ import { SectionKicker } from "@/components/section-kicker";
 
 const packages = [
   { name: "Essential Memories", price: "R1,250", seasonalPrice: "R750", note: "For intimate celebrations", allowance: "100 assets · 90 photos + 10 videos", storage: "2 GB storage", hosting: "30 days of event-page hosting", items: ["Personalised event landing page", "Unique guest QR code", "Guestbook and event information", "Shared digital gallery", "Moderated final digital album + slideshow package"] },
-  { name: "Celebration Experience", price: "R2,000", note: "For weddings and milestone events", allowance: "500 assets · 450 photos + 50 videos", storage: "10 GB storage", hosting: "90 days of event-page hosting", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
-  { name: "Premium Event Experience", price: "R4,000", note: "For a more immersive event", allowance: "1,500 assets · 1,400 photos + 100 videos", storage: "25 GB storage", hosting: "180 days of event-page hosting", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
-  { name: "Schools & Corporate", price: "From R5,000", note: "For larger guest communities", allowance: "Custom · starts at 3,000 assets", storage: "Custom · starts at 50 GB", hosting: "Custom hosting period", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Final digital album and slideshow scope agreed per event"] },
+  { name: "Celebration Experience", price: "R2,500", seasonalPrice: "R2,000", note: "For weddings and milestone events", allowance: "500 assets · 450 photos + 50 videos", storage: "10 GB storage", hosting: "90 days of event-page hosting", items: ["Everything in Essential", "Custom event styling and branding", "Digital invitation elements", "Expanded gallery and event content"] },
+  { name: "Premium Event Experience", price: "R4,500", seasonalPrice: "R4,000", note: "For a more immersive event", allowance: "1,500 assets · 1,400 photos + 100 videos", storage: "25 GB storage", hosting: "180 days of event-page hosting", items: ["Everything in Celebration", "Keepsake design", "Live Memory Wall planning", "Enhanced event support and coordination"] },
+  { name: "Schools & Corporate", price: "From R5,500", seasonalPrice: "From R5,000", note: "For larger guest communities", allowance: "Custom · starts at 3,000 assets", storage: "Custom · starts at 50 GB", hosting: "Custom hosting period", items: ["Custom-branded event experience", "Large-group guest access planning", "Submission moderation workflow", "Final digital album and slideshow scope agreed per event"] },
 ];
 
 const steps = [
@@ -90,7 +90,7 @@ export default function EventExperiencesPage() {
                 <span className="event-book-package-note">{p.note}</span>
                 <h3>{p.name}</h3>
                 <div className="event-book-package-specs"><span>{p.allowance}</span><span>{p.storage}</span><span>{p.hosting}</span><span>50 MB maximum per file</span></div>
-                {p.seasonalPrice ? <div className="event-book-package-price event-book-package-price--seasonal"><s className="event-book-original-price">{p.price}</s><strong>{p.seasonalPrice}</strong><span>Festive season price</span></div> : <strong>{p.price}</strong>}
+                {p.seasonalPrice ? <div className="event-book-package-price event-book-package-price--seasonal"><s className="event-book-original-price">{p.price}</s><strong>{p.seasonalPrice}</strong><span>Special introductory price</span></div> : <strong>{p.price}</strong>}
                 <ul>{p.items.map(item => <li key={item}>{item}</li>)}</ul>
                 <Link href="/contact?service=Event%20Memory%20Experience">ENQUIRE ABOUT THIS PACKAGE ↗</Link>
               </article>)}</div>
