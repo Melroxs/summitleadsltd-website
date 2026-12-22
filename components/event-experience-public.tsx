@@ -171,18 +171,6 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         <div className="grand-live-interlude"><i /><span>12 · XII · MMXXVI</span><p>THE THINGS WE KEEP<br /><em>ARE THE THINGS WE SHARE.</em></p><i /></div>
 
 
-        <section className="grand-live-photo-gallery" aria-label="Wedding photography collection">
-          <div className="grand-live-content">
-            <div className="grand-live-section-kicker"><span>01A</span><span>THE WEDDING IN PICTURES</span><i /></div>
-            <div className="grand-live-photo-grid">
-              <figure className="grand-live-photo-card">
-                <Image src={weddingImageSix} alt="A final editorial wedding photograph from Amelia and James’s day" sizes="(max-width: 760px) 100vw, 80vw" />
-                <figcaption>06 / AMELIA &amp; JAMES</figcaption>
-              </figure>
-            </div>
-          </div>
-        </section>
-
         <section className="grand-live-albums" id="albums">
           <div className="grand-live-content">
             <div className="grand-live-section-kicker"><span>02</span><span>SHARED ALBUMS</span><i /><a href="#contribute">ADD TO THE STORY ↗</a></div>
