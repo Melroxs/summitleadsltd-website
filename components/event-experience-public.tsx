@@ -101,7 +101,7 @@ function GuestContribution({ event, concept }: { event: PublicEvent; concept: Ev
 
 export function EventExperiencePublic({ data, concept }: { data: EventExperienceData; concept: EventBookConcept }) {
   const { event, albums, memories } = data;
-  const image = <Media url={event.cover_url} alt={`${event.event_name} event cover`} priority />;
+  const image = <Media url={event.cover_url || (concept.id === "grand-celebration" ? concept.hero : null)} alt={`${event.event_name} event cover`} priority />;
   const details = <div className="live-event-meta"><EventDate date={event.event_date} />{event.venue ? <span>{event.venue}</span> : null}</div>;
   const intro = event.welcome_message || "A shared collection of the photographs, films and words that make this gathering yours.";
   const body = <>
