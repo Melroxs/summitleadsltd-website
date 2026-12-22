@@ -187,13 +187,13 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
 
         <section className="grand-live-contribute-band">
           <div className="grand-live-contribute-image">{image}</div>
-          <div className="grand-live-contribute-copy"><p className="grand-live-eyebrow">YOUR VIEW BELONGS HERE</p><h2>You were there.<br /><em>We'd love to see it.</em></h2><p>The blurry one. The one before the speeches. The one only your table could have taken. Add your photographs, films and messages to the collection.</p><a href="#contribute">ADD YOUR PHOTOGRAPHS ↗</a></div>
+          <div className="grand-live-contribute-copy"><p className="grand-live-eyebrow">YOUR VIEW BELONGS HERE</p><h2>You were there.<br /><em>We&apos;d love to see it.</em></h2><p>The blurry one. The one before the speeches. The one only your table could have taken. Add your photographs, films and messages to the collection.</p><a href="#contribute">ADD YOUR PHOTOGRAPHS ↗</a></div>
         </section>
 
         <section className="grand-live-guestbook" id="guestbook">
           <div className="grand-live-content">
             <div className="grand-live-section-kicker"><span>04</span><span>A NOTE FOR THE YEARS AHEAD</span><i /></div>
-            <div className="grand-live-guestbook-grid"><div><p className="grand-live-eyebrow">LEAVE A LITTLE SOMETHING</p><h2>Words we'll<br /><em>keep.</em></h2><p className="grand-live-guestbook-intro">For a toast we missed, a memory worth keeping, or a few words for the morning after. Approved guest messages become part of the shared collection.</p></div>
+            <div className="grand-live-guestbook-grid"><div><p className="grand-live-eyebrow">LEAVE A LITTLE SOMETHING</p><h2>Words we&apos;ll<br /><em>keep.</em></h2><p className="grand-live-guestbook-intro">For a toast we missed, a memory worth keeping, or a few words for the morning after. Approved guest messages become part of the shared collection.</p></div>
               <div className="grand-live-notes">{memories.filter(m=>m.message).slice(0,4).map(memory=><article key={memory.id}><span>“</span><p>{memory.message}</p><b>{memory.contributor_name || "A wedding guest"}</b></article>)}
               {!memories.some(m=>m.message) ? <p className="grand-live-no-notes">Guest messages will appear here once approved by the event organiser.</p> : null}
               </div>
@@ -202,7 +202,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         </section>
 
         <section className="grand-live-venue">
-          <div className="grand-live-venue-image">{image}</div><div className="grand-live-venue-copy"><p className="grand-live-eyebrow">THE PLACE WE'LL ALWAYS RETURN TO</p><h2>{event.venue || "The Belvedere Palace"}</h2><p>Vienna, Austria<br />{event.event_date ? new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")) : "12 December 2026"}</p><div className="grand-live-date-stamp"><span>THE DAY</span><b>12<sup>TH</sup> DECEMBER</b><span>TWENTY TWENTY-SIX</span></div><a href={`/e/${event.slug}/slideshow`}>OPEN THE RECEPTION SLIDESHOW ↗</a></div>
+          <div className="grand-live-venue-image">{image}</div><div className="grand-live-venue-copy"><p className="grand-live-eyebrow">THE PLACE WE&apos;LL ALWAYS RETURN TO</p><h2>{event.venue || "The Belvedere Palace"}</h2><p>Vienna, Austria<br />{event.event_date ? new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")) : "12 December 2026"}</p><div className="grand-live-date-stamp"><span>THE DAY</span><b>12<sup>TH</sup> DECEMBER</b><span>TWENTY TWENTY-SIX</span></div><a href={`/e/${event.slug}/slideshow`}>OPEN THE RECEPTION SLIDESHOW ↗</a></div>
         </section>
 
         <section className="grand-live-closing"><div className="grand-live-closing-mark">A + J</div><p className="grand-live-eyebrow">WITH ALL OUR LOVE</p><h2>Keep the day<br /><em>with us.</em></h2><p>Thank you for being part of our beginning.<br />We'll come back to these moments for years.</p><span>Amelia &amp; James</span><a href={`/e/${event.slug}/slideshow`}>RELIVE THE EVENING ↗</a></section>
