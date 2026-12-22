@@ -1,4 +1,10 @@
 import Link from "next/link";
+import weddingImageOne from "@/lib/ChatGPT Image Dec 22, 2026, 10_19_52 AM.jpg";
+import weddingImageTwo from "@/lib/ChatGPT Image Dec 22, 2026, 10_21_08 AM.jpg";
+import weddingImageThree from "@/lib/ChatGPT Image.jpg";
+import weddingImageFour from "@/lib/pexels-buselliyy-39352699.jpg";
+import weddingImageFive from "@/lib/pexels-buselliyy-39387066.jpg";
+import weddingImageSix from "@/lib/pexels-luisbecerrafotografo-5931675.jpg";
 import Image from "next/image";
 import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
@@ -163,6 +169,28 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         </section>
 
         <div className="grand-live-interlude"><i /><span>12 · XII · MMXXVI</span><p>THE THINGS WE KEEP<br /><em>ARE THE THINGS WE SHARE.</em></p><i /></div>
+
+
+        <section className="grand-live-photo-gallery" aria-label="Wedding photography collection">
+          <div className="grand-live-content">
+            <div className="grand-live-section-kicker"><span>01A</span><span>THE WEDDING IN PICTURES</span><i /></div>
+            <div className="grand-live-photo-grid">
+              {[
+                { src: weddingImageOne, alt: "Wedding celebration photograph one" },
+                { src: weddingImageTwo, alt: "Wedding celebration photograph two" },
+                { src: weddingImageThree, alt: "Wedding celebration photograph three" },
+                { src: weddingImageFour, alt: "Wedding celebration photograph four" },
+                { src: weddingImageFive, alt: "Wedding celebration photograph five" },
+                { src: weddingImageSix, alt: "Wedding celebration photograph six" },
+              ].map((photo, index) => (
+                <figure className="grand-live-photo-card" key={photo.src.src}>
+                  <Image src={photo.src} alt={photo.alt} sizes="(max-width: 760px) 100vw, 33vw" />
+                  <figcaption>{String(index + 1).padStart(2, "0")} / AMELIA &amp; JAMES</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <section className="grand-live-albums" id="albums">
           <div className="grand-live-content">
