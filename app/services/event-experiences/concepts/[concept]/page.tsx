@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { EventConceptGallery } from "@/components/event-concept-gallery";
 import { GrandBallroomThemeToggle } from "@/components/grand-ballroom-theme-toggle";
 import { getConceptAlbumPreviews, getEventBookConceptById } from "@/lib/event-book-concepts";
@@ -15,11 +15,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { concept: id } = await params;
+  if (id === "grand-celebration") redirect("/e/amelia-james-grand-ballroom");
   const concept = getEventBookConceptById(id);
   if (!concept) return { title: "Wedding concept preview | The Event Book" };
   return {
-    title: `${concept.title} | The Event Book concept preview`,
-    description: `${concept.direction}. An illustrative wedding design preview from Summit Leads’ bespoke Event Book service.`,
+    title: `${concept.title} | Amelia & James live Event Book demonstration`,
+    description: `Explore the live Amelia & James wedding Event Book: guest contributions, moderated albums, slideshow and final digital keepsake.`,
     robots: { index: false, follow: false, noarchive: true },
   };
 }
