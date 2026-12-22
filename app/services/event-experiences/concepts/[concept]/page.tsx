@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventConceptGallery } from "@/components/event-concept-gallery";
 import { GrandBallroomThemeToggle } from "@/components/grand-ballroom-theme-toggle";
-import { EVENT_BOOK_CONCEPTS, getConceptAlbumPreviews, getEventBookConceptById } from "@/lib/event-book-concepts";
+import { getConceptAlbumPreviews, getEventBookConceptById } from "@/lib/event-book-concepts";
 import "../concepts.css";
 
 type PageProps = { params: Promise<{ concept: string }> };
