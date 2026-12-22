@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
 
   const remaining = Math.max(1, Math.floor((new Date(archive.expires_at).getTime() - Date.now()) / 1000));
   const { data: signed, error: signError } = await admin.storage.from("event-final-albums")
-    .createSignedUrl(archive.object_path, Math.min(300, remaining), { download: `${event.event_name.replace(/[^a-zA-Z0-9 -]/g, "").trim().replace(/\\s+/g, "-") || "Event"}-final-digital-album.zip` });
+    .createSignedUrl(archive.object_path, Math.min(300, remaining), { download: `${event.event_name.replace(/[^a-zA-Z0-9 -]/g, "").trim().replace(/\s+/g, "-") || "Event"}-final-digital-album.zip` });
   if (signError || !signed?.signedUrl) return page("The final album is temporarily unavailable. Please contact Summit Leads.", 503);
   return new Response(null, { status: 302, headers: { Location: signed.signedUrl, "Cache-Control": "no-store" } });
 });
