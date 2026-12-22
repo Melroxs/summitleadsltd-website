@@ -290,7 +290,7 @@ Deno.serve(async (req) => {
     if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
     const eventId = String(body.event_id || "").trim();
     const moderatorEmail = String(body.moderator_email || "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(moderatorEmail)) return reply({ error: "Enter a valid moderator email address." }, 400, origin);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(moderatorEmail)) return reply({ error: "Enter a valid moderator email address." }, 400, origin);
     const { data: event } = await admin.from("events").select("id").eq("id", eventId).maybeSingle();
     if (!event) return reply({ error: "Choose a valid event." }, 400, origin);
     const { data, error } = await admin.from("event_moderator_assignments").upsert(
