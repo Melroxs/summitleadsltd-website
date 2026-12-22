@@ -64,10 +64,10 @@ export const EVENT_BOOK_CONCEPTS: EventBookConcept[] = [
   },
   {
     id: "grand-celebration",
-    title: "The Grand Celebration",
+    title: "The Grand Ballroom",
     direction: "An evening in full bloom",
     label: "Black tie · Saturday, 12 December 2026",
-    venue: "The Belvedere Palace",
+    venue: "The Grand Ballroom at Belvedere Palace",
     location: "Vienna, Austria",
     date: "12 December 2026",
     welcome: "For one extraordinary evening, all our worlds became one.",
