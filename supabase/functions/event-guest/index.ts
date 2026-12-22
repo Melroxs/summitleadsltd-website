@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
     : legacyEntry instanceof File && legacyEntry.size > 0 ? [legacyEntry] : [];
 
   const maxBatchFiles = 10;
-  const maxBatchBytes = 200 * 1024 * 1024;
+  const maxBatchBytes = 100 * 1024 * 1024;
   if (!/^[0-9a-f-]{36}$/i.test(albumId)) return json({ error: "Please select an album or create a new one before contributing." }, 400, origin);
   if (!contributorName) return json({ error: "Please enter your name so the organiser knows who shared this contribution." }, 400, origin);
   const { data: selectedAlbum } = await admin.from("contributor_albums").select("id").eq("id", albumId).eq("event_id", event.id).maybeSingle();
@@ -228,7 +228,7 @@ Deno.serve(async (req) => {
   if (!message && !files.length) return json({ error: "Add at least one photo, video or message before submitting." }, 400, origin);
   if (files.length > maxBatchFiles) return json({ error: `Please upload no more than ${maxBatchFiles} files at once.` }, 413, origin);
   const totalBytes = files.reduce((total, file) => total + file.size, 0);
-  if (totalBytes > maxBatchBytes) return json({ error: "This selection is larger than 200 MB. Please split it into smaller batches." }, 413, origin);
+  if (totalBytes > maxBatchBytes) return json({ error: "This selection is larger than 100 MB. Please split it into smaller batches." }, 413, origin);
 
   const typedFiles = files.map((file) => {
     const mime = file.type.toLowerCase();
