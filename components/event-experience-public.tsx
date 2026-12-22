@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
+import { GrandCelebrationInvitation } from "@/components/grand-celebration-invitation";
 import type { EventBookConcept } from "@/lib/event-book-concepts";
 
 type PublicMemory = {
@@ -140,6 +141,8 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
           <div className="grand-live-hero-bottom"><span>AN EVENT BOOK WEDDING EXPERIENCE</span><a href="#contribute">SHARE YOUR MOMENT ↗</a></div>
         </section>
 
+        <GrandCelebrationInvitation slug={event.slug} eventName={event.event_name} eventType={event.event_type} eventDate={event.event_date} venue={event.venue} />
+
         <div className="grand-live-welcome"><span>A + J</span><p>{intro}</p><a href="#albums">COME IN <span>↓</span></a></div>
 
         <section className="grand-live-story" id="story">
@@ -212,6 +215,11 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
             <div><p className="grand-live-eyebrow">YOUR MOMENT BELONGS HERE</p><h2>Add to the<br /><em>story.</em></h2><p>Share a photo, a short video or a message. Every contribution is sent to the event organiser for review before it appears in the collection.</p><div className="grand-live-secure-note"><b>THE EVENT BOOK</b><span>Secure guest contributions · organiser-reviewed publication</span></div></div>
             <div className="grand-live-form"><EventGuestForm slug={event.slug} enabled={event.guest_upload_enabled} /></div>
           </div>
+        </section>
+
+        <section className="grand-live-moderator" aria-label="Moderator dashboard access">
+          <div><p className="grand-live-eyebrow">FOR THE EVENT MODERATORS</p><h2>Curate the <em>memories.</em></h2><p>Review guest contributions, approve the moments to share, and manage this event’s collection.</p></div>
+          <Link className="grand-live-moderator-link" href="/event-book/dashboard">OPEN MODERATOR DASHBOARD <span aria-hidden="true">↗</span></Link>
         </section>
 
         <footer className="grand-live-footer"><Link href="/services/event-experiences" className="grand-live-brand">SUMMIT LEADS <i>·</i> THE EVENT BOOK</Link><span>AN EVENT BOOK WEDDING EXPERIENCE<br />DEMONSTRATION · 12.12.26</span><div><Link href={`/e/${event.slug}/slideshow`}>SLIDESHOW ↗</Link><Link href={`/e/${event.slug}/book`}>DIGITAL BOOK ↗</Link></div></footer>
