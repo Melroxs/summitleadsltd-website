@@ -77,3 +77,7 @@
 .grand-live-moderator-link{display:inline-flex;align-items:center;justify-content:center;gap:15px;flex-shrink:0;min-height:52px;padding:16px 22px;background:var(--gl-gold);border:1px solid var(--gl-gold);color:#191514!important;font-size:8px;letter-spacing:.13em;transition:background .2s,color .2s}
 .grand-live-moderator-link:hover{background:transparent;color:var(--gl-gold)!important}
 @media(max-width:760px){.grand-live-invitation{grid-template-columns:1fr;padding:58px 20px;gap:23px}.grand-live-invitation-intro h2{font-size:clamp(46px,12vw,62px)}.grand-live-invitation-card{max-width:540px}.grand-live-invitation-actions{display:grid;grid-template-columns:1fr 1fr}.grand-live-invitation-actions button,.grand-live-invitation-actions>a{text-align:center;min-height:44px}.grand-live-moderator{flex-direction:column;align-items:flex-start;padding:48px 20px;gap:22px}.grand-live-moderator-link{width:100%}}
+
+.grand-live-album-cover>.grand-live-album-preview-label{position:absolute;left:10px;bottom:10px;right:auto;z-index:2;padding:6px 8px;background:#171312d9;color:#f3ede4;font:7px 'Manrope',sans-serif;letter-spacing:.12em;font-style:normal}
+.grand-live-album-cover>b{bottom:10px}
+.grand-live-album-cover:has(.grand-live-album-preview-label)>b{bottom:10px;top:10px}
