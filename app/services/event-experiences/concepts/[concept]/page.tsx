@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventConceptGallery } from "@/components/event-concept-gallery";
+import { GrandBallroomThemeToggle } from "@/components/grand-ballroom-theme-toggle";
 import { EVENT_BOOK_CONCEPTS, getConceptAlbumPreviews, getEventBookConceptById } from "@/lib/event-book-concepts";
 import "../concepts.css";
 
 type PageProps = { params: Promise<{ concept: string }> };
 
 export function generateStaticParams() {
-  return EVENT_BOOK_CONCEPTS.map(({ id }) => ({ concept: id }));
+  return [{ concept: "grand-celebration" }];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -34,7 +35,8 @@ export default async function EventBookConceptPage({ params }: PageProps) {
   return <main className={`concept-preview concept-preview--${concept.id}`} data-event-concept={concept.id}>
     <header className="concept-preview-nav">
       <Link href="/services/event-experiences" className="concept-wordmark"><span className="concept-folio" aria-hidden="true">▱</span><span>THE EVENT BOOK<small>BY SUMMIT LEADS</small></span></Link>
-      <nav aria-label="Concept navigation"><a href="#story">THE STORY</a><a href="#albums">THE ALBUMS</a><Link href="/services/event-experiences">PRODUCT DETAILS</Link></nav>
+      <nav aria-label="Wedding navigation"><a href="#story">THE STORY</a><a href="#albums">THE ALBUMS</a><Link href="/services/event-experiences">EVENT BOOK</Link></nav>
+      <GrandBallroomThemeToggle />
       <Link className="concept-nav-cta" href={enquire}>ENQUIRE ↗</Link>
     </header>
 
@@ -49,7 +51,7 @@ export default async function EventBookConceptPage({ params }: PageProps) {
       <span className="concept-hero-index">01 / 03</span>
     </section>}
 
-    <div className="concept-preview-notice"><span>CONCEPT PREVIEW</span><p>Fictional couple, sample copy and reference photography. This is a design demonstration, not a live event collection. Commissioned guest pages connect to the existing moderated Event Book service.</p><Link href="/event-book/dashboard">ORGANISER PORTAL ↗</Link></div>
+    <div className="concept-preview-notice"><span>CONCEPT PREVIEW</span><p>Fictional couple, sample copy and reference photography. This is a design demonstration, not a live event collection. Commissioned guest pages connect to the existing moderated Event Book service.</p><span>PRIVATE MODERATOR ACCESS PROVIDED TO YOUR EVENT TEAM</span></div>
 
     <section className={`concept-story concept-story--${concept.id}`} id="story">
       <div className="concept-story-heading"><span className="concept-overline">THE STORY / {concept.direction.toUpperCase()}</span><h2>{concept.id === "editorial-estate" ? <>A little more<br /><em>than chance.</em></> : concept.id === "modern-atelier" ? <>A meeting<br />of <em>horizons.</em></> : <>A story in<br /><em>the making.</em></>}</h2><p>{concept.welcome}</p></div>
@@ -73,7 +75,7 @@ export default async function EventBookConceptPage({ params }: PageProps) {
 
     <section className={`concept-closing concept-closing--${concept.id}`}>
       <Image src={concept.hero} alt="" aria-hidden="true" width={2200} height={1467} unoptimized loading="lazy" sizes="100vw" />
-      <div><span className="concept-overline">A BESPOKE DIGITAL KEEPSAKE</span><h2>Keep the day<br /><em>with you.</em></h2><p>{concept.title} is one of three distinct design directions for a Summit Leads Event Book.</p><Link className="concept-button" href={enquire}>PLAN YOUR EVENT EXPERIENCE <span>↗</span></Link><Link className="concept-back-link" href="/services/event-experiences">BACK TO EVENT BOOK PACKAGES</Link></div>
+      <div><span className="concept-overline">A BESPOKE DIGITAL KEEPSAKE</span><h2>Keep the day<br /><em>with you.</em></h2><p>{concept.title} is the Grand Ballroom wedding experience — a bespoke design direction created for your celebration.</p><Link className="concept-button" href={enquire}>PLAN YOUR EVENT EXPERIENCE <span>↗</span></Link><Link className="concept-back-link" href="/services/event-experiences">BACK TO EVENT BOOK PACKAGES</Link></div>
     </section>
 
     <footer className="concept-preview-footer"><Link href="/services/event-experiences">THE EVENT BOOK · SUMMIT LEADS LTD</Link><span>FICTITIOUS CONCEPT · NOT CLIENT WORK</span><Link href={enquire}>START AN ENQUIRY ↗</Link></footer>
