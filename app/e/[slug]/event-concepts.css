@@ -33,3 +33,13 @@
 .grand-invitation-share{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 4px 2px;border-top:1px solid rgba(198,161,110,.17);margin-top:12px}
 .grand-invitation-share a{padding:9px 12px;color:#c6a16e;font:8px var(--font-mono);border:1px solid rgba(198,161,110,.22)}
 @media(max-width:760px){.experience-grand-celebration .grand-invitation-section{grid-template-columns:1fr;padding:58px 20px;gap:22px}.grand-invitation-intro h2{font-size:clamp(42px,12vw,60px)}.grand-invitation-card{max-width:520px}.grand-invitation-actions{display:grid;grid-template-columns:1fr 1fr}.grand-invitation-actions button,.grand-invitation-actions>a{text-align:center;min-height:43px}}
+
+/* Event landing page moderator access CTA */
+.experience-grand-celebration .live-moderator-cta{display:flex;align-items:center;justify-content:space-between;gap:36px;padding:clamp(42px,6vw,78px) clamp(24px,8vw,120px);background:#171315;border-top:1px solid rgba(198,161,110,.22)}
+.live-moderator-cta-copy{max-width:620px}
+.live-moderator-cta-copy h2{margin:16px 0;font:500 clamp(36px,4.5vw,58px)/.98 var(--font-display);letter-spacing:-.03em;color:#f3ede4}
+.live-moderator-cta-copy h2 em{color:#c6a16e;font-weight:400}
+.live-moderator-cta-copy p{max-width:520px;color:#b8aaa2;font-size:12px;line-height:1.9}
+.live-moderator-cta-link{display:inline-flex;align-items:center;justify-content:center;gap:16px;flex-shrink:0;min-height:52px;padding:16px 22px;background:#c6a16e;color:#171315;font:8px var(--font-mono);letter-spacing:.13em;text-decoration:none;border:1px solid #c6a16e;transition:background .2s,color .2s}
+.live-moderator-cta-link:hover{background:transparent;color:#d6c5a8}
+@media(max-width:760px){.experience-grand-celebration .live-moderator-cta{flex-direction:column;align-items:flex-start;padding:48px 20px;gap:24px}.live-moderator-cta-link{width:100%}}
