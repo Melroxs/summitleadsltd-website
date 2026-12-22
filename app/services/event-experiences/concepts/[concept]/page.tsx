@@ -15,7 +15,6 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { concept: id } = await params;
-  if (id === "grand-celebration") redirect("/e/amelia-james-grand-ballroom");
   const concept = getEventBookConceptById(id);
   if (!concept) return { title: "Wedding concept preview | The Event Book" };
   return {
@@ -27,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function EventBookConceptPage({ params }: PageProps) {
   const { concept: id } = await params;
+  if (id === "grand-celebration") redirect("/e/amelia-james-grand-ballroom");
   const concept = getEventBookConceptById(id);
   if (!concept) notFound();
 
