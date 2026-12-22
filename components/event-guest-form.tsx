@@ -23,6 +23,7 @@ function deviceId() {
 export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boolean }) {
   const [busy, setBusy] = useState(false);
   const [converting, setConverting] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -96,28 +97,38 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     if (!firstName.trim() || !lastName.trim()) {
       setFeedback({ kind: "error", text: "Please enter your first name and surname." }); return;
     }
-    // Read the form now: React clears event.currentTarget after the first await.
     const form = event.currentTarget;
-    // Check the file on the guest's device first. A slow upload that the server
-    // then rejects is a bad experience on a phone at a venue.
-    const chosen = form.elements.namedItem("file");
-    const chosenFile = chosen instanceof HTMLInputElement ? chosen.files?.[0] : undefined;
-    if (chosenFile) {
-      if (chosenFile.size > MAX_UPLOAD_BYTES && !isHeicCandidate(chosenFile)) {
-        setFeedback({ kind: "error", text: "That file is larger than 50 MB. Please share a shorter video or a smaller photo." }); return;
+    const chosen = form.elements.namedItem("files");
+    const files = chosen instanceof HTMLInputElement ? Array.from(chosen.files || []) : [];
+    const messageValue = String(new FormData(form).get("message") || "").trim();
+    const maxBatchFiles = 10;
+    const maxBatchBytes = 200 * 1024 * 1024;
+    if (files.length > maxBatchFiles) {
+      setFeedback({ kind: "error", text: `Please select no more than ${maxBatchFiles} files in one upload.` }); return;
+    }
+    if (files.reduce((total, file) => total + file.size, 0) > maxBatchBytes) {
+      setFeedback({ kind: "error", text: "The selected files total more than 200 MB. Please split them into smaller batches." }); return;
+    }
+    if (!files.length && !messageValue) {
+      setFeedback({ kind: "error", text: "Please select at least one photo or video, or add a message." }); return;
+    }
+    for (const file of files) {
+      if (file.size > MAX_UPLOAD_BYTES && !isHeicCandidate(file)) {
+        setFeedback({ kind: "error", text: `“${file.name}” is larger than 50 MB. Please choose a smaller file.` }); return;
       }
-      if (isVideoCandidate(chosenFile)) {
+      if (isVideoCandidate(file)) {
         try {
-          const seconds = await readVideoDuration(chosenFile);
+          const seconds = await readVideoDuration(file);
           if (seconds > MAX_VIDEO_SECONDS + 0.5) {
-            setFeedback({ kind: "error", text: `Please share a video of ${MAX_VIDEO_SECONDS} seconds or less. You can trim it in your phone's photo app.` }); return;
+            setFeedback({ kind: "error", text: `“${file.name}” is longer than ${MAX_VIDEO_SECONDS} seconds. Please trim it in your device's photo app.` }); return;
           }
         } catch {
-          // Some phone formats hide their length. The size and type checks still apply.
+          // Some phone formats hide their length. Server-side type and size checks still apply.
         }
       }
     }
     const data = new FormData(form);
+    data.delete("files");
     data.set("action", "contribute");
     data.set("album_id", selectedAlbumId);
     data.set("first_name", firstName.trim());
@@ -126,22 +137,26 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
     if (device) data.set("device_id", device);
     setBusy(true); setFeedback(null);
     try {
-      const fileEntry = data.get("file");
-      if (fileEntry instanceof File && fileEntry.size > 0 && isHeicCandidate(fileEntry)) {
-        setConverting(true);
-        try {
-          const prepared = await prepareUpload(fileEntry);
-          if (prepared.file.size > MAX_UPLOAD_BYTES) {
-            throw new Error("The converted photo is still larger than 50 MB.");
+      for (const originalFile of files) {
+        let uploadFile = originalFile;
+        if (isHeicCandidate(originalFile)) {
+          setConverting(true);
+          try {
+            const prepared = await prepareUpload(originalFile);
+            if (prepared.file.size > MAX_UPLOAD_BYTES) {
+              throw new Error(`“${originalFile.name}” is still larger than 50 MB after conversion.`);
+            }
+            uploadFile = prepared.file;
+          } catch (error) {
+            console.error("HEIC conversion failed", error);
+            throw new Error(error instanceof Error && error.message.includes("larger than 50 MB")
+              ? error.message
+              : `We could not convert “${originalFile.name}”. Please share it as a JPG or try a screenshot.`);
+          } finally {
+            setConverting(false);
           }
-          data.set("file", prepared.file, prepared.file.name);
-        } catch (error) {
-          console.error("HEIC conversion failed", error);
-          setFeedback({ kind: "error", text: "We could not convert this iPhone photo. Please share it as a JPG, or take a screenshot of it, and try again." });
-          return;
-        } finally {
-          setConverting(false);
         }
+        data.append("files", uploadFile, uploadFile.name);
       }
       const response = await fetch(`${apiUrl}/functions/v1/event-guest?slug=${encodeURIComponent(slug)}`, {
         method: "POST", headers: { apikey: publicKey }, body: data,
@@ -150,12 +165,13 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
       if (!response.ok) throw new Error(result.error || "Your contribution could not be sent. Please try again.");
       try { localStorage.setItem(`event-book-album-choice:${slug}`, selectedAlbumId); } catch { /* optional */ }
       form.reset();
+      setSelectedFiles([]);
       setFirstName("");
       setLastName("");
       setFeedback({ kind: "success", text: result.message || "Your contribution has been added and sent to the organiser for review." });
     } catch (error) {
       setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Something went wrong. Please try again." });
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setConverting(false); }
   }
 
   if (!enabled) return <div className="guest-closed">Guest contributions for this event are currently closed.</div>;
@@ -192,10 +208,10 @@ export function EventGuestForm({ slug, enabled }: { slug: string; enabled: boole
         {selectedAlbumId ? <Link className="guest-view-album" href={`/e/${slug}/album/${selectedAlbumId}`}>VIEW SELECTED ALBUM ↗</Link> : null}
       </fieldset>
       <label><span>Your message <small>optional if you upload a photo or video</small></span><textarea name="message" maxLength={1500} rows={4} placeholder="Share a wish, a favourite moment or a few words for the hosts…" /></label>
-      <label className="guest-upload"><span>Add a photo or video <small>JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB · videos up to 60 seconds · iPhone HEIC photos become JPG automatically</small></span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" /></label>
+      <label className="guest-upload"><span>Add photos and videos <small>Select up to 10 items at once · JPG, PNG, WebP, HEIC, MP4, MOV or WebM · max 50 MB per file · videos up to 60 seconds · iPhone HEIC photos become JPG automatically</small></span><input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm" onChange={event => { const files = Array.from(event.target.files || []); setSelectedFiles(files); setFeedback(null); }} />{selectedFiles.length ? <span className="guest-selected-files" aria-live="polite">{selectedFiles.length} selected: {selectedFiles.map(file => file.name).join(" · ")}</span> : <span className="guest-selected-files-hint">You can select several photos and videos together.</span>}</label>
       <label className="guest-consent"><input name="consent_to_display" type="checkbox" value="true" required /><span>I confirm that I have permission to share this content and agree that the event organiser may review it and display it in the event memory collection.</span></label>
-      {converting ? <p className="guest-feedback" role="status" aria-live="polite">Converting your iPhone photo to JPG…</p> : null}
-      <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? (converting ? "CONVERTING PHOTO…" : "SENDING…") : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
+      {converting ? <p className="guest-feedback" role="status" aria-live="polite">Preparing your iPhone photos for upload…</p> : null}
+      <button className="guest-submit" type="submit" disabled={busy || loading || !selectedAlbumId}>{busy ? (converting ? "PREPARING PHOTOS…" : `UPLOADING ${selectedFiles.length || 1} ITEM(S)…`) : selectedFiles.length ? `UPLOAD ${selectedFiles.length} SELECTED ITEM(S)` : "ADD TO SELECTED ALBUM"} <span aria-hidden="true">↗</span></button>
       {feedback ? <p className={`guest-feedback guest-feedback--${feedback.kind}`} role="status" aria-live="polite">{feedback.text}</p> : null}
       <p className="guest-note">Albums are shared collections: family members and friends can contribute from different devices. Contributions stay private until the event organiser approves them. See our <Link href="/privacy">Privacy Policy</Link> for more information.</p>
     </form>
