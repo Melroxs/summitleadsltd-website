@@ -331,7 +331,7 @@ Deno.serve(async (req) => {
     album_id: albumId,
     uploaded_count: typedFiles.length,
     message: typedFiles.length
-      ? `Thank you. Your ${summary} have been added to the selected album and sent to the event organiser for review.`
+      ? `Thank you. Your selected items (${summary}) have been added to the selected album and sent to the event organiser for review.`
       : "Thank you. Your message has been added to the selected album and sent to the event organiser for review.",
   }, 201, origin);
 });
