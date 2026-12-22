@@ -117,9 +117,105 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
       <AlbumCollection albums={albums} slug={event.slug} /><GuestContribution event={event} concept={concept} /><RecentMemories memories={memories} />
     </> : null}
     {concept.id === "grand-celebration" ? <>
-      <section className="live-hero live-hero--grand"><div className="live-hero-image">{image}</div><div className="live-hero-copy"><span className="live-eyebrow">{event.event_type.toUpperCase()} · AN EVENING TO REMEMBER</span><h1>{event.event_name}</h1>{details}<p>{intro}</p><a className="live-primary-link" href="#albums">ENTER THE MEMORY COLLECTION <span>↓</span></a></div></section>
-      <section className="live-story live-story--grand"><span className="live-eyebrow">A SHARED STORY</span><h2>The people.<br /><em>The feeling.</em></h2><p>Approved guest photographs, short films and messages become part of a private event collection, ready to revisit long after the celebration.</p></section>
-      <RecentMemories memories={memories} /><AlbumCollection albums={albums} slug={event.slug} /><GuestContribution event={event} concept={concept} />
+      <div className="grand-live-page">
+        <header className="grand-live-header">
+          <Link href="/services/event-experiences" className="grand-live-brand">SUMMIT LEADS <i>·</i> THE EVENT BOOK</Link>
+          <nav aria-label="Wedding page navigation">
+            <a href="#story">OUR STORY</a><a href="#albums">THE ALBUMS</a><a href="#film">THE FILM</a><a href="#guestbook">GUESTBOOK</a>
+          </nav>
+          <a className="grand-live-header-cta" href="#contribute">SHARE A MEMORY <span>↗</span></a>
+        </header>
+
+        <section className="grand-live-hero">
+          <div className="grand-live-hero-image">{image}</div>
+          <div className="grand-live-hero-shade" />
+          <div className="grand-live-hero-copy">
+            <p className="grand-live-kicker">{event.event_type.toUpperCase()} · SATURDAY, 12 DECEMBER 2026</p>
+            <span className="grand-live-rule" />
+            <h1>{event.event_name}</h1>
+            <p className="grand-live-hero-subtitle">A NIGHT TO REMEMBER</p>
+            <a href="#story" className="grand-live-enter">ENTER THE EVENING <span>↓</span></a>
+          </div>
+          <span className="grand-live-side-label">{event.venue || "THE BELVEDERE PALACE · VIENNA"}</span>
+          <div className="grand-live-hero-bottom"><span>AN EVENT BOOK WEDDING EXPERIENCE</span><a href="#contribute">SHARE YOUR MOMENT ↗</a></div>
+        </section>
+
+        <div className="grand-live-welcome"><span>A + J</span><p>{intro}</p><a href="#albums">COME IN <span>↓</span></a></div>
+
+        <section className="grand-live-story" id="story">
+          <div className="grand-live-section-kicker"><span>01</span><span>OUR STORY</span><i /></div>
+          <div className="grand-live-story-grid">
+            <div className="grand-live-story-heading"><p className="grand-live-eyebrow">AMELIA &amp; JAMES</p><h2>A story in<br /><em>the making.</em></h2>
+              <div className="grand-live-venue-meta"><span>THE WEDDING</span><b>{event.venue || "The Belvedere Palace"}</b><span>VIENNA · {event.event_date ? new Intl.DateTimeFormat("en",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")).toUpperCase() : "12 DECEMBER 2026"}</span></div>
+            </div>
+            <div className="grand-live-story-photo">{albums[0]?.cover_url ? <Media url={albums[0].cover_url} alt="Wedding table and celebration details" /> : image}<span>THE DAY, AS IT FELT</span></div>
+            <div className="grand-live-story-copy">
+              <p><i>01</i>Amelia and James first met at a winter concert in Vienna. Neither had planned to stay for the after-party; neither left before the last song.</p>
+              <p><i>02</i>Two years later, James returned to the concert hall with a ring in his coat pocket. The orchestra played the piece they had heard that first night.</p>
+              <p><i>03</i>They returned to Vienna for one unforgettable evening among family, old friends and new beginnings. Every photograph holds a little more of it than words can say.</p>
+              <div className="grand-live-signoff">With love, <em>Amelia &amp; James</em></div>
+            </div>
+          </div>
+        </section>
+
+        <div className="grand-live-interlude"><i /><span>12 · XII · MMXXVI</span><p>THE THINGS WE KEEP<br /><em>ARE THE THINGS WE SHARE.</em></p><i /></div>
+
+        <section className="grand-live-albums" id="albums">
+          <div className="grand-live-content">
+            <div className="grand-live-section-kicker"><span>02</span><span>SHARED ALBUMS</span><i /><a href="#contribute">ADD TO THE STORY ↗</a></div>
+            <div className="grand-live-albums-intro"><div><p className="grand-live-eyebrow">EVERY ANGLE, EVERY VOICE</p><h2>The day belongs<br /><em>to all of us.</em></h2></div><p>A collection of the official photographs, the family albums, the dance-floor evidence and every moment that happened just outside the frame.</p></div>
+            {albums.length ? <div className="grand-live-album-grid">{albums.map((album,index)=><Link className="grand-live-album-card" href={`/e/${event.slug}/album/${album.id}`} key={album.id}>
+              <div className="grand-live-album-cover">{album.cover_url ? <Media url={album.cover_url} alt={album.album_title} /> : <span>THE EVENT BOOK</span>}<small>{String(index+1).padStart(2,"0")}</small><b>{album.item_count} {album.item_count===1?"MEMORY":"MEMORIES"}</b></div>
+              <div className="grand-live-album-copy"><h3>{album.album_title}</h3><p>{album.contributor_name}</p><span>VIEW ALBUM ↗</span></div>
+            </Link>)}</div> : <div className="grand-live-empty">The first shared albums will appear here as approved memories are added.</div>}
+            <div className="grand-live-album-note"><span>✳</span><p><b>A family album is a shared place.</b> Add your moments to the collection and help preserve the day from every point of view.</p><a href="#contribute">CONTRIBUTE ↗</a></div>
+          </div>
+        </section>
+
+        <section className="grand-live-film" id="film">
+          <div className="grand-live-content">
+            <div className="grand-live-section-kicker"><span>03</span><span>THE FILM &amp; LITTLE MOMENTS</span><i /></div>
+            <div className="grand-live-film-layout">
+              <div className="grand-live-film-copy"><p className="grand-live-eyebrow">MOTION, MEMORY, MUSIC</p><h2>Some things<br />are better <em>heard.</em></h2><p>Voices between the speeches. The first note of the song. A room full of people who know every word. Explore the moments shared by the people who were there.</p><a href="#moments">EXPLORE THE MOMENTS ↗</a></div>
+              <div className="grand-live-film-gallery">
+                {memories.filter(m=>m.media_url).slice(0,4).map((memory,index)=><div className={`grand-live-film-tile grand-live-film-tile-${index}`} key={memory.id}><Media url={memory.media_url} alt="A shared wedding memory" /><span>{memory.contributor_name || "A WEDDING MEMORY"}</span></div>)}
+                {!memories.some(m=>m.media_url) ? <div className="grand-live-film-placeholder">{image}<span>THE WEDDING · A SHARED MEMORY</span></div> : null}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="grand-live-contribute-band">
+          <div className="grand-live-contribute-image">{image}</div>
+          <div className="grand-live-contribute-copy"><p className="grand-live-eyebrow">YOUR VIEW BELONGS HERE</p><h2>You were there.<br /><em>We'd love to see it.</em></h2><p>The blurry one. The one before the speeches. The one only your table could have taken. Add your photographs, films and messages to the collection.</p><a href="#contribute">ADD YOUR PHOTOGRAPHS ↗</a></div>
+        </section>
+
+        <section className="grand-live-guestbook" id="guestbook">
+          <div className="grand-live-content">
+            <div className="grand-live-section-kicker"><span>04</span><span>A NOTE FOR THE YEARS AHEAD</span><i /></div>
+            <div className="grand-live-guestbook-grid"><div><p className="grand-live-eyebrow">LEAVE A LITTLE SOMETHING</p><h2>Words we'll<br /><em>keep.</em></h2><p className="grand-live-guestbook-intro">For a toast we missed, a memory worth keeping, or a few words for the morning after. Approved guest messages become part of the shared collection.</p></div>
+              <div className="grand-live-notes">{memories.filter(m=>m.message).slice(0,4).map(memory=><article key={memory.id}><span>“</span><p>{memory.message}</p><b>{memory.contributor_name || "A wedding guest"}</b></article>)}
+              {!memories.some(m=>m.message) ? <p className="grand-live-no-notes">Guest messages will appear here once approved by the event organiser.</p> : null}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="grand-live-venue">
+          <div className="grand-live-venue-image">{image}</div><div className="grand-live-venue-copy"><p className="grand-live-eyebrow">THE PLACE WE'LL ALWAYS RETURN TO</p><h2>{event.venue || "The Belvedere Palace"}</h2><p>Vienna, Austria<br />{event.event_date ? new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")) : "12 December 2026"}</p><div className="grand-live-date-stamp"><span>THE DAY</span><b>12<sup>TH</sup> DECEMBER</b><span>TWENTY TWENTY-SIX</span></div><a href={`/e/${event.slug}/slideshow`}>OPEN THE RECEPTION SLIDESHOW ↗</a></div>
+        </section>
+
+        <section className="grand-live-closing"><div className="grand-live-closing-mark">A + J</div><p className="grand-live-eyebrow">WITH ALL OUR LOVE</p><h2>Keep the day<br /><em>with us.</em></h2><p>Thank you for being part of our beginning.<br />We'll come back to these moments for years.</p><span>Amelia &amp; James</span><a href={`/e/${event.slug}/slideshow`}>RELIVE THE EVENING ↗</a></section>
+
+        <section className="grand-live-contribution" id="contribute">
+          <div className="grand-live-content grand-live-contribution-grid">
+            <div><p className="grand-live-eyebrow">YOUR MOMENT BELONGS HERE</p><h2>Add to the<br /><em>story.</em></h2><p>Share a photo, a short video or a message. Every contribution is sent to the event organiser for review before it appears in the collection.</p><div className="grand-live-secure-note"><b>THE EVENT BOOK</b><span>Secure guest contributions · organiser-reviewed publication</span></div></div>
+            <div className="grand-live-form"><EventGuestForm slug={event.slug} enabled={event.guest_upload_enabled} /></div>
+          </div>
+        </section>
+
+        <footer className="grand-live-footer"><Link href="/services/event-experiences" className="grand-live-brand">SUMMIT LEADS <i>·</i> THE EVENT BOOK</Link><span>AN EVENT BOOK WEDDING EXPERIENCE<br />DEMONSTRATION · 12.12.26</span><div><Link href={`/e/${event.slug}/slideshow`}>SLIDESHOW ↗</Link><Link href={`/e/${event.slug}/book`}>DIGITAL BOOK ↗</Link></div></footer>
+      </div>
     </> : null}
     <section className="live-event-end"><EventActions slug={event.slug} /><span>THE EVENT BOOK · MADE TO KEEP THE MOMENTS THAT MATTER.</span></section>
     <footer className="live-event-footer"><Link href="/services/event-experiences">A SUMMIT LEADS EXPERIENCE ↗</Link><span>CONTRIBUTIONS ARE REVIEWED BY THE EVENT ORGANISER</span></footer>
