@@ -124,3 +124,8 @@
 .event-book-package-specs{display:flex;min-height:112px;flex-direction:column;justify-content:flex-start}
 .event-book-package-specs>span{min-height:22px}
 @media(max-width:1000px){.event-book-package-specs{min-height:0}}
+
+
+/* Multi-select guest upload feedback */
+.guest-selected-files,.guest-selected-files-hint{display:block;padding:10px 12px;border:1px solid rgba(214,191,136,.22);background:rgba(214,191,136,.06);color:#d6bf88;font-size:11px!important;line-height:1.7;overflow-wrap:anywhere}
+.guest-selected-files-hint{color:#9aa4ae;border-style:dashed}
