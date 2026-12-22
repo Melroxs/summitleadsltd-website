@@ -176,7 +176,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
           <div className="grand-live-content">
             <div className="grand-live-section-kicker"><span>03</span><span>THE FILM &amp; LITTLE MOMENTS</span><i /></div>
             <div className="grand-live-film-layout">
-              <div className="grand-live-film-copy"><p className="grand-live-eyebrow">MOTION, MEMORY, MUSIC</p><h2>Some things<br />are better <em>heard.</em></h2><p>Voices between the speeches. The first note of the song. A room full of people who know every word. Explore the moments shared by the people who were there.</p><a href="#moments">EXPLORE THE MOMENTS ↗</a></div>
+              <div className="grand-live-film-copy"><p className="grand-live-eyebrow">MOTION, MEMORY, MUSIC</p><h2>Some things<br />are better <em>heard.</em></h2><p>Voices between the speeches. The first note of the song. A room full of people who know every word. Explore the moments shared by the people who were there.</p><a href="#albums">EXPLORE THE MOMENTS ↗</a></div>
               <div className="grand-live-film-gallery">
                 {memories.filter(m=>m.media_url).slice(0,4).map((memory,index)=><div className={`grand-live-film-tile grand-live-film-tile-${index}`} key={memory.id}><Media url={memory.media_url} alt="A shared wedding memory" /><span>{memory.contributor_name || "A WEDDING MEMORY"}</span></div>)}
                 {!memories.some(m=>m.media_url) ? <div className="grand-live-film-placeholder">{image}<span>THE WEDDING · A SHARED MEMORY</span></div> : null}
