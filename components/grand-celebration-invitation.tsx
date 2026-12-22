@@ -44,7 +44,7 @@ export function GrandCelebrationInvitation({ slug, eventName, eventType, eventDa
       <text x="540" y="510" fill="#a99d90" font-family="Arial,sans-serif" font-size="24" text-anchor="middle">${safeType} · ${safeDate}</text>
       <text x="540" y="565" fill="#a99d90" font-family="Arial,sans-serif" font-size="20" text-anchor="middle">${safeVenue}</text>
       <rect x="365" y="650" width="350" height="350" fill="#eee6d9"/>
-      <image x="400" y="685" width="280" height="280" xlink:href="${qrUrl}"/>
+      <image x="400" y="685" width="280" height="280" xlink:href="${escapeXml(qrUrl)}"/>
       <text x="540" y="1070" fill="#eee6d9" font-family="Georgia,serif" font-size="38" text-anchor="middle">Scan to visit the event</text>
       <text x="540" y="1130" fill="#c7a86d" font-family="Arial,sans-serif" font-size="21" text-anchor="middle">PHOTOGRAPHS · FILMS · WORDS</text>
       <text x="540" y="1235" fill="#a99d90" font-family="Arial,sans-serif" font-size="18" text-anchor="middle">A KEEPSAKE, MADE TOGETHER · SUMMIT LEADS</text>
@@ -61,14 +61,31 @@ export function GrandCelebrationInvitation({ slug, eventName, eventType, eventDa
   }
 
   async function shareNative() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `${eventName} · The Event Book`, text: shareText, url: window.location.origin + path });
-      } catch {
-        // The user may dismiss the native share sheet.
-      }
-    } else {
+    if (!navigator.share) {
       setShareOpen(true);
+      return;
+    }
+    const eventPageUrl = window.location.origin + path;
+    try {
+      const imageResponse = await fetch(`${eventPageUrl}/opengraph-image`, { cache: "no-store" });
+      if (imageResponse.ok) {
+        const imageBlob = await imageResponse.blob();
+        const invitationFile = new File([imageBlob], "event-book-invitation.png", { type: "image/png" });
+        if (navigator.canShare?.({ files: [invitationFile] })) {
+          await navigator.share({
+            title: `${eventName} · The Event Book`,
+            text: shareText,
+            url: eventPageUrl,
+            files: [invitationFile],
+          });
+          return;
+        }
+      }
+      // If the receiving app cannot accept image attachments, share the URL.
+      // The event URL carries Open Graph image metadata for a rich link preview.
+      await navigator.share({ title: `${eventName} · The Event Book`, text: shareText, url: eventPageUrl });
+    } catch {
+      // The user may dismiss the native share sheet or their browser may block file sharing.
     }
   }
 
