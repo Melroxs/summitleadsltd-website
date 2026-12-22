@@ -45,11 +45,11 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
       <div style={{ width: "100%", height: "100%", border: "2px solid #c7a86d", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "34px 70px", textAlign: "center" }}>
         <div style={{ color: "#c7a86d", fontSize: 20, letterSpacing: 8 }}>THE EVENT BOOK</div>
         <div style={{ fontSize: 58, lineHeight: 1.08, marginTop: 28, maxWidth: 940, overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>
-        <div style={{ width: 58, height: 2, background: "#c7a86d", marginTop: 22 }} />
+        <div style={{ display: "flex", width: 58, height: 2, background: "#c7a86d", marginTop: 22 }} />
         <div style={{ color: "#c7a86d", fontSize: 23, fontStyle: "italic", marginTop: 18 }}>{event?.event_type || "A SHARED MEMORY COLLECTION"} · {date}</div>
         <div style={{ color: "#b9aa99", fontSize: 17, marginTop: 9 }}>{event?.venue || "Photographs · Films · Words"}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 26, marginTop: 26 }}>
-          {qrSrc ? <img src={qrSrc} width="116" height="116" /> : null}
+          {qrSrc ? <img src={qrSrc} width="116" height="116" alt="QR code linking to this event" /> : null}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", maxWidth: 500 }}>
             <div style={{ fontSize: 25 }}>Share in the memories.</div>
             <div style={{ color: "#c7a86d", fontSize: 16, marginTop: 8 }}>SCAN OR OPEN THE EVENT LINK</div>
