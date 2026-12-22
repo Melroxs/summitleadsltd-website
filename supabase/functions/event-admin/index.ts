@@ -298,7 +298,20 @@ Deno.serve(async (req) => {
       { onConflict: "event_id,moderator_email" },
     ).select("id, event_id, moderator_email, active, created_at").single();
     if (error || !data) return reply({ error: "Could not assign this moderator." }, 500, origin);
-    return reply({ success: true, assignment: data }, 201, origin);
+
+    // Provision invited moderators through Auth Admin; public OTP signups remain disabled.
+    const redirectTo = `${guestBaseUrl(origin)}/auth/callback?next=/event-book/dashboard`;
+    const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(moderatorEmail, { redirectTo });
+    const alreadyRegistered = !!inviteError && /already (been )?registered|user already exists|already in use/i.test(inviteError.message);
+    if (inviteError && !alreadyRegistered) {
+      console.error("Moderator invitation failed:", inviteError.message);
+      return reply({ success: true, assignment: data, invitation_sent: false,
+        error: "Moderator access is assigned, but the invitation email could not be sent. Check Supabase Auth email/template configuration and retry." }, 200, origin);
+    }
+    return reply({ success: true, assignment: data, invitation_sent: !alreadyRegistered,
+      invitation_message: alreadyRegistered
+        ? "This email already has an Auth account. Ask the moderator to use the sign-in form to request a magic link."
+        : "Invitation email sent. The moderator should open it to activate access, then request a sign-in link if needed." }, 201, origin);
   }
   if (body.action === "revoke_moderator") {
     if (!await isSummitAdmin()) return reply({ error: "Summit Leads administrator access required." }, 403, origin);
