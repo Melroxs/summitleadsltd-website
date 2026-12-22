@@ -106,3 +106,13 @@
 .event-book-bow-loop--right{right:8px;border-radius:20% 85% 35% 75%;transform:rotate(-23deg)}
 .event-book-bow-knot{position:absolute;z-index:1;top:17px;left:39px;width:16px;height:16px;border:1px solid rgba(255,190,183,.55);border-radius:5px;background:radial-gradient(circle at 35% 25%,#ff8585,#d21c2b 55%,#850b18);box-shadow:0 2px 4px rgba(0,0,0,.28)}
 @media(max-width:760px){.event-book-christmas-bow{top:-18px;transform:translateX(-50%) scale(.92)}.event-book-seasonal-banner{padding-top:37px}}
+
+
+/* Clear original-versus-discounted pricing across every Event Book package. */
+.event-book-price-comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:end;margin:12px 0 4px;padding:15px 13px;border:1px solid rgba(214,191,136,.3);background:linear-gradient(145deg,rgba(214,191,136,.08),rgba(8,13,21,.22))}
+.event-book-price-original,.event-book-price-discounted{display:flex;min-width:0;flex-direction:column;gap:5px}
+.event-book-price-original>span,.event-book-price-discounted>span{color:#aeb9c2;font:8px var(--font-mono);letter-spacing:.12em}
+.event-book-price-original del{display:inline-block;width:max-content;max-width:100%;color:#d4d8dc;font:500 20px/1.2 var(--font-display);text-decoration-line:line-through!important;text-decoration-color:#f0b2a7!important;text-decoration-thickness:2px!important;text-decoration-skip-ink:none}
+.event-book-price-discounted strong{color:#f0d28e;font:600 clamp(27px,2.3vw,36px)/1.1 var(--font-display);white-space:nowrap}
+.event-book-price-saving{grid-column:1/-1;justify-self:start;padding:5px 8px;border:1px solid rgba(214,191,136,.4);background:rgba(214,191,136,.1);color:#f0d28e;font:8px var(--font-mono);letter-spacing:.13em}
+@media(max-width:760px){.event-book-price-comparison{gap:10px;padding:13px 11px}.event-book-price-original del{font-size:18px}.event-book-price-discounted strong{font-size:30px}}
