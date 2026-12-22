@@ -11,9 +11,8 @@ type Props = {
 };
 
 function escapeXml(value: string) {
-  return value.replace(/[<>&'"]/g, (character) => ({
-    "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;",
-  })[character] || character);
+  const entities: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" };
+  return value.replace(/[<>&'"]/g, (character) => entities[character] || character);
 }
 
 export function GrandCelebrationInvitation({ slug, eventName, eventType, eventDate, venue }: Props) {
