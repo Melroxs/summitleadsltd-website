@@ -217,8 +217,10 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
         <footer className="grand-live-footer"><Link href="/services/event-experiences" className="grand-live-brand">SUMMIT LEADS <i>·</i> THE EVENT BOOK</Link><span>AN EVENT BOOK WEDDING EXPERIENCE<br />DEMONSTRATION · 12.12.26</span><div><Link href={`/e/${event.slug}/slideshow`}>SLIDESHOW ↗</Link><Link href={`/e/${event.slug}/book`}>DIGITAL BOOK ↗</Link></div></footer>
       </div>
     </> : null}
-    <section className="live-event-end"><EventActions slug={event.slug} /><span>THE EVENT BOOK · MADE TO KEEP THE MOMENTS THAT MATTER.</span></section>
-    <footer className="live-event-footer"><Link href="/services/event-experiences">A SUMMIT LEADS EXPERIENCE ↗</Link><span>CONTRIBUTIONS ARE REVIEWED BY THE EVENT ORGANISER</span></footer>
+    {concept.id !== "grand-celebration" ? <>
+      <section className="live-event-end"><EventActions slug={event.slug} /><span>THE EVENT BOOK · MADE TO KEEP THE MOMENTS THAT MATTER.</span></section>
+      <footer className="live-event-footer"><Link href="/services/event-experiences">A SUMMIT LEADS EXPERIENCE ↗</Link><span>CONTRIBUTIONS ARE REVIEWED BY THE EVENT ORGANISER</span></footer>
+    </> : null}
   </>;
 
   return <main className={`live-event experience-${concept.id}`} data-event-concept={concept.id}>
