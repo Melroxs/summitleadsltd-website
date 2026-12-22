@@ -208,7 +208,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
           <div className="grand-live-venue-image">{image}</div><div className="grand-live-venue-copy"><p className="grand-live-eyebrow">THE PLACE WE&apos;LL ALWAYS RETURN TO</p><h2>{event.venue || "The Belvedere Palace"}</h2><p>Vienna, Austria<br />{event.event_date ? new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(event.event_date+"T12:00:00Z")) : "12 December 2026"}</p><div className="grand-live-date-stamp"><span>THE DAY</span><b>12<sup>TH</sup> DECEMBER</b><span>TWENTY TWENTY-SIX</span></div><a href={`/e/${event.slug}/slideshow`}>OPEN THE RECEPTION SLIDESHOW ↗</a></div>
         </section>
 
-        <section className="grand-live-closing"><div className="grand-live-closing-mark">A + J</div><p className="grand-live-eyebrow">WITH ALL OUR LOVE</p><h2>Keep the day<br /><em>with us.</em></h2><p>Thank you for being part of our beginning.<br />We'll come back to these moments for years.</p><span>Amelia &amp; James</span><a href={`/e/${event.slug}/slideshow`}>RELIVE THE EVENING ↗</a></section>
+        <section className="grand-live-closing"><div className="grand-live-closing-mark">A + J</div><p className="grand-live-eyebrow">WITH ALL OUR LOVE</p><h2>Keep the day<br /><em>with us.</em></h2><p>Thank you for being part of our beginning.<br />We&apos;ll come back to these moments for years.</p><span>Amelia &amp; James</span><a href={`/e/${event.slug}/slideshow`}>RELIVE THE EVENING ↗</a></section>
 
         <section className="grand-live-contribution" id="contribute">
           <div className="grand-live-content grand-live-contribution-grid">
