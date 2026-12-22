@@ -178,18 +178,20 @@ Deno.serve(async (req) => {
     return count || 0;
   }
 
-  async function enforceLimit(prefix: string, deviceLimit: number, networkLimit: number, tooMany: string) {
+  async function enforceLimit(prefix: string, deviceLimit: number, networkLimit: number, tooMany: string, units = 1) {
     const networkKey = `${prefix}i:` + await sha256(clientIp + ":" + activeEvent.id);
     const deviceKey = deviceId ? `${prefix}d:` + await sha256(deviceId + ":" + activeEvent.id) : null;
-    if (deviceKey && await countRecent(deviceKey) >= deviceLimit) {
+    if (deviceKey && (await countRecent(deviceKey)) + units > deviceLimit) {
       return json({ error: tooMany }, 429, origin, { "Retry-After": "300" });
     }
-    if (await countRecent(networkKey) >= networkLimit) {
+    if ((await countRecent(networkKey)) + units > networkLimit) {
       return json({ error: "Many memories were sent from this network in the last 10 minutes. Please try again in a few minutes." }, 429, origin, { "Retry-After": "300" });
     }
-    await admin.from("guest_submission_rate_limits").insert(deviceKey
-      ? [{ event_id: activeEvent.id, ip_hash: networkKey }, { event_id: activeEvent.id, ip_hash: deviceKey }]
-      : [{ event_id: activeEvent.id, ip_hash: networkKey }]);
+    const records = Array.from({ length: units }, () => [
+      { event_id: activeEvent.id, ip_hash: networkKey },
+      ...(deviceKey ? [{ event_id: activeEvent.id, ip_hash: deviceKey }] : []),
+    ]).flat();
+    await admin.from("guest_submission_rate_limits").insert(records);
     return null;
   }
 
@@ -238,7 +240,7 @@ Deno.serve(async (req) => {
     if (!item.extension) return json({ error: `“${item.file.name}” is not a supported format. Please use JPG, PNG, WebP, HEIC, MP4, MOV or WebM.` }, 415, origin);
   }
 
-  const limited = await enforceLimit("", 10, 300, "You have sent several contributions in the last 10 minutes. Please wait a few minutes and try again.");
+  const limited = await enforceLimit("", 10, 300, "You have sent 10 memories in the last 10 minutes. Please wait a few minutes and try again.", Math.max(1, files.length));
   if (limited) return limited;
 
   const reserved: Array<{ mediaKind: "photo" | "video"; size: number; path: string }> = [];
