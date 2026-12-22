@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { AmbientVideo } from "@/components/ambient-video";
 import { EventGuestForm } from "@/components/event-guest-form";
+import { GrandBallroomInvitation } from "@/components/grand-ballroom-invitation";
 import type { EventBookConcept } from "@/lib/event-book-concepts";
 
 type PublicMemory = {
@@ -118,6 +119,7 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
     </> : null}
     {concept.id === "grand-celebration" ? <>
       <section className="live-hero live-hero--grand"><div className="live-hero-image">{image}</div><div className="live-hero-copy"><span className="live-eyebrow">{event.event_type.toUpperCase()} · AN EVENING TO REMEMBER</span><h1>{event.event_name}</h1>{details}<p>{intro}</p><a className="live-primary-link" href="#albums">ENTER THE MEMORY COLLECTION <span>↓</span></a></div></section>
+      <GrandBallroomInvitation slug={event.slug} eventName={event.event_name} eventType={event.event_type} eventDate={event.event_date} venue={event.venue} />
       <section className="live-story live-story--grand"><span className="live-eyebrow">A SHARED STORY</span><h2>The people.<br /><em>The feeling.</em></h2><p>Approved guest photographs, short films and messages become part of a private event collection, ready to revisit long after the celebration.</p></section>
       <RecentMemories memories={memories} /><AlbumCollection albums={albums} slug={event.slug} /><GuestContribution event={event} concept={concept} />
     </> : null}
