@@ -124,6 +124,10 @@ export function EventExperiencePublic({ data, concept }: { data: EventExperience
       <RecentMemories memories={memories} /><AlbumCollection albums={albums} slug={event.slug} /><GuestContribution event={event} concept={concept} />
     </> : null}
     <section className="live-event-end"><EventActions slug={event.slug} /><span>THE EVENT BOOK · MADE TO KEEP THE MOMENTS THAT MATTER.</span></section>
+    <section className="live-moderator-cta" aria-label="Moderator dashboard access">
+      <div className="live-moderator-cta-copy"><span className="live-eyebrow">FOR THE EVENT MODERATORS</span><h2>Curate the <em>memories.</em></h2><p>Review guest contributions, approve the moments to share, and manage this event’s collection.</p></div>
+      <Link className="live-moderator-cta-link" href="/event-book/dashboard">MODERATOR DASHBOARD <span aria-hidden="true">↗</span></Link>
+    </section>
     <footer className="live-event-footer"><Link href="/services/event-experiences">A SUMMIT LEADS EXPERIENCE ↗</Link><span>CONTRIBUTIONS ARE REVIEWED BY THE EVENT ORGANISER</span></footer>
   </>;
 
