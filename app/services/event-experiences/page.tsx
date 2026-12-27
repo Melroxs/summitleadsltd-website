@@ -74,6 +74,35 @@ export default function EventExperiencesPage() {
           </div>
         </section>
 
+        <section className="section event-book-love-journey" id="love-journey">
+          <div className="section-inner event-book-love-journey-grid">
+            <div className="event-book-love-journey-copy">
+              <SectionKicker>THE WEDDING LOVE JOURNEY</SectionKicker>
+              <h2>The story of<br /><em>how they got here.</em></h2>
+              <p className="event-book-love-journey-lead">Celebrate the couple beyond the wedding day itself. Create a curated visual journey through their lives and love story — from childhood memories and first moments together to engagement celebrations and the days leading up to “I do.”</p>
+              <p>Wedding parties can gather meaningful photographs from the couple, family and friends in a dedicated Love Journey collection, then bring those memories to life as a silent slideshow on venue screens during the reception. It becomes a heartfelt piece of visual entertainment while the DJ, musicians or event playlist provide the music.</p>
+              <ul className="event-book-love-journey-list">
+                <li>Childhood and growing-up memories of the couple</li>
+                <li>Relationship milestones and favourite moments together</li>
+                <li>Engagement photos and engagement-party memories</li>
+                <li>Pre-wedding celebrations and family contributions</li>
+                <li>A curated, silent reception slideshow with elegant transitions</li>
+              </ul>
+              <p className="event-book-love-journey-note">The final downloadable digital album remains a collection of approved photo and video assets organised for keepsake access — not a slideshow video. Soundtrack functionality is not included in this feature.</p>
+            </div>
+            <div className="event-book-love-journey-visual" aria-label="Illustrative wedding love journey photo timeline">
+              <div className="event-book-love-journey-visual-kicker">A LOVE STORY IN MOMENTS</div>
+              <div className="event-book-love-journey-timeline">
+                <article><span>CHAPTER 01</span><strong>Once upon a time</strong><small>Childhood · family · beginnings</small></article>
+                <article><span>CHAPTER 02</span><strong>When paths crossed</strong><small>First moments · growing together</small></article>
+                <article><span>CHAPTER 03</span><strong>The promise</strong><small>Engagement · celebrations</small></article>
+                <article><span>CHAPTER 04</span><strong>And now, forever</strong><small>The wedding day · shared joy</small></article>
+              </div>
+              <div className="event-book-love-journey-visual-footer">CURATED MEMORIES / SILENT RECEPTION DISPLAY</div>
+            </div>
+          </div>
+        </section>
+
         <section className="section event-book-feature">
           <div className="section-inner event-book-feature-grid">
             <div><SectionKicker>THE PREMIUM ADD-ON</SectionKicker><h2>Bring the memories<br /><em>onto the big screen.</em></h2><p className="event-book-feature-lead">The Live Memory Wall is an optional event-screen experience: selected, approved guest submissions can be displayed as a slideshow during the celebration.</p><p>Screen availability, moderation, connectivity and event-day support are scoped with each booking. This feature is offered only once the event&apos;s display workflow has been confirmed.</p></div>
